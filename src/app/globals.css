@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  /* Backgrounds */
+  --color-bg-deep: #050a14;
+  --color-bg-surface: #0c1524;
+  --color-bg-elevated: #111e30;
+  --color-bg-border: #1a2d45;
+
+  /* Accents */
+  --color-accent-primary: #00d4ff;
+  --color-accent-secondary: #7c3aed;
+  --color-accent-glow: rgba(0, 212, 255, 0.2);
+
+  /* Text */
+  --color-text-primary: #e8f4fd;
+  --color-text-secondary: #7a9bbc;
+  --color-text-muted: #3d5a73;
+  --color-text-code: #a8d8a8;
+
+  /* Semantic */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Fonts */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+
+  /* Box shadows (glow) */
+  --shadow-glow-cyan:
+    0 0 20px rgba(0, 212, 255, 0.3), 0 0 60px rgba(0, 212, 255, 0.1);
+  --shadow-glow-violet:
+    0 0 20px rgba(124, 58, 237, 0.3), 0 0 60px rgba(124, 58, 237, 0.1);
+
+  /* Animations */
+  --animate-shimmer: shimmer 1.5s infinite;
+  --animate-blink: blink 800ms step-end infinite;
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Grid background pattern */
+body {
+  background-color: #050a14;
+  background-image:
+    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: #e8f4fd;
+  font-family: var(--font-sans);
+}
+
+/* Glassmorphism utility */
+.glass-card {
+  background: rgba(12, 21, 36, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 212, 255, 0.1);
+  border-radius: 12px;
+}
+
+/* Gradient border utility */
+.gradient-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0c1524, #0c1524) padding-box,
+    linear-gradient(135deg, #00d4ff, #7c3aed) border-box;
+  border-radius: 12px;
+}
+
+/* Glow utilities */
+.glow-cyan {
+  box-shadow: var(--shadow-glow-cyan);
+}
+
+.glow-violet {
+  box-shadow: var(--shadow-glow-violet);
+}
