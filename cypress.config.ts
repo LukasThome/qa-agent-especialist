@@ -3,9 +3,12 @@ import { defineConfig } from "cypress"
 export default defineConfig({
   e2e: {
     baseUrl: "http://localhost:3000",
-    specPattern: "cypress/e2e/**/*.feature",
+    specPattern: ["cypress/e2e/**/*.feature", "cypress/e2e/**/*.cy.ts"],
     supportFile: "cypress/support/e2e.ts",
     setupNodeEvents(on, config) {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const cucumber = require("cypress-cucumber-preprocessor").default
+      on("file:preprocessor", cucumber())
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       require("@cypress/code-coverage/task")(on, config)
       return config

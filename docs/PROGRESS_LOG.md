@@ -107,11 +107,11 @@
 
 ### 2.5 Feature Files & Testes E2E (auth)
 
-| Item                                                        | Status     | Notas |
-| ----------------------------------------------------------- | ---------- | ----- |
-| `cypress/e2e/features/01_auth.feature`                      | ⏳ PENDING | —     |
-| Step definitions auth                                       | ⏳ PENDING | —     |
-| Testes de API (401 em rota não autenticada, 403 isolamento) | ⏳ PENDING | —     |
+| Item                                                        | Status  | Notas                                                                                                                                                   |
+| ----------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cypress/e2e/features/01_auth.feature`                      | ✅ DONE | `2026-04-02` — copiado de docs/features/; 5 cenários (redirect, login Google, negar OAuth, rota protegida, logout)                                      |
+| Step definitions auth                                       | ✅ DONE | `2026-04-02` — `cypress/support/step_definitions/auth.ts`; OAuth mockado via cy.intercept em /api/auth/session e /api/auth/callback/google              |
+| Testes de API (401 em rota não autenticada, 403 isolamento) | ✅ DONE | `2026-04-02` — `cypress/e2e/api/auth-api.cy.ts`; 401: 307 redirect para /dashboard, /chat, /checklists, /perfil + sessão vazia; 403: isolamento de user |
 
 ### Fixes adicionais (2026-04-02)
 
@@ -149,8 +149,9 @@
 
 ## Histórico de sessões
 
-| Data              | O que foi feito                                                                                                                                                                                                                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| (sessão anterior) | Fase 1: setup completo do repositório, Prisma schema + seed, CI pipeline (sem Cypress), design system                                                                                                                                                                                                                                      |
-| 2026-04-01        | Cypress instalado (cypress, @cypress/code-coverage, cypress-cucumber-preprocessor, cypress-axe), `cypress.config.ts` criado com CT + E2E, `cypress/support/component.ts` e `e2e.ts` criados, job `component-tests` adicionado ao `ci.yml`, sonarcloud agora depende de ambos unit-tests e component-tests. Fase 1 (código) 100% concluída. |
-| 2026-04-02        | Fase 2 (código): NextAuth v5 beta, PrismaAdapter, proxy.ts, Sidebar, BottomNav, layouts app/auth, página /login, PlanGuard com 20 testes (100% coverage), jsdom instalado, fixes ESLint/vitest config. Próximo: step definitions E2E da auth (cypress/e2e/features/01_auth.feature).                                                       |
+| Data              | O que foi feito                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (sessão anterior) | Fase 1: setup completo do repositório, Prisma schema + seed, CI pipeline (sem Cypress), design system                                                                                                                                                                                                                                                                                       |
+| 2026-04-01        | Cypress instalado (cypress, @cypress/code-coverage, cypress-cucumber-preprocessor, cypress-axe), `cypress.config.ts` criado com CT + E2E, `cypress/support/component.ts` e `e2e.ts` criados, job `component-tests` adicionado ao `ci.yml`, sonarcloud agora depende de ambos unit-tests e component-tests. Fase 1 (código) 100% concluída.                                                  |
+| 2026-04-02        | Fase 2 (código): NextAuth v5 beta, PrismaAdapter, proxy.ts, Sidebar, BottomNav, layouts app/auth, página /login, PlanGuard com 20 testes (100% coverage), jsdom instalado, fixes ESLint/vitest config. Próximo: step definitions E2E da auth (cypress/e2e/features/01_auth.feature).                                                                                                        |
+| 2026-04-02 (2ª)   | Fase 2 completa (código): 01_auth.feature criado em cypress/e2e/features/, step definitions em cypress/support/step_definitions/auth.ts (OAuth mockado via cy.intercept), testes de API em cypress/e2e/api/auth-api.cy.ts (401 via 307 redirect + sessão vazia, 403 isolamento de usuário), cucumber preprocessor configurado no cypress.config.ts. Próximo: Fase 3 — Módulo de Checklists. |
