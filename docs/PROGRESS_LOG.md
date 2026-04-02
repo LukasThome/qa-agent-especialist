@@ -125,7 +125,59 @@
 
 ## FASE 3 — Módulo de Checklists
 
-⏳ PENDING — não iniciada
+**Branch**: `feature/checklists-module`
+
+### 3.1 API Routes
+
+| Item                                                   | Status  | Notas                                                                               |
+| ------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------- |
+| `GET /api/checklists` com filtro `?category=`          | ✅ DONE | `2026-04-02` — `src/app/api/checklists/route.ts`; auth guard (401), revalidate=3600 |
+| `GET /api/checklists/[id]` com items ordenados         | ✅ DONE | `2026-04-02` — `src/app/api/checklists/[id]/route.ts`; 404 para id inexistente      |
+| Testes unitários para lógica de filtro e transformação | ✅ DONE | `2026-04-02` — `src/lib/__tests__/checklists.test.ts`; 30 testes, 100% coverage     |
+
+### 3.2 Componentes UI
+
+| Item                  | Status  | Notas                                                                    |
+| --------------------- | ------- | ------------------------------------------------------------------------ |
+| `<ChecklistCard />`   | ✅ DONE | `2026-04-02` — badge categoria colorido, título, contagem de itens, link |
+| `<CategoryFilter />`  | ✅ DONE | `2026-04-02` — pills "Todos" + 5 categorias com estado ativo             |
+| `<ProgressBar />`     | ✅ DONE | `2026-04-02` — ARIA completo, animação CSS, clamping 0–100               |
+| `<ChecklistViewer />` | ✅ DONE | `2026-04-02` — checkboxes interativos + ProgressBar via Zustand          |
+
+### 3.3 Páginas
+
+| Item               | Status  | Notas                                                             |
+| ------------------ | ------- | ----------------------------------------------------------------- |
+| `/checklists`      | ✅ DONE | `2026-04-02` — grid + CategoryFilter client-side + empty state    |
+| `/checklists/[id]` | ✅ DONE | `2026-04-02` — Server Component, ChecklistViewer com estado local |
+
+### 3.4 Feature Files & Testes E2E
+
+| Item                                         | Status  | Notas                                                                                         |
+| -------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `cypress/e2e/features/03_checklists.feature` | ✅ DONE | `2026-04-02` — 5 cenários (listagem, empty state, filtro, detalhe, interação)                 |
+| Step definitions checklists                  | ✅ DONE | `2026-04-02` — `cypress/support/step_definitions/checklists.ts`; API mockada via cy.intercept |
+
+### 3.5 Acessibilidade
+
+| Item                                   | Status     | Notas                                           |
+| -------------------------------------- | ---------- | ----------------------------------------------- |
+| `cy.checkA11y()` em `/checklists`      | ⏳ PENDING | Adicionar nos step definitions após app rodando |
+| `cy.checkA11y()` em `/checklists/[id]` | ⏳ PENDING | Idem                                            |
+
+### Outros — Fase 3
+
+| Item                                 | Status  | Notas                                                                                |
+| ------------------------------------ | ------- | ------------------------------------------------------------------------------------ |
+| `src/lib/checklists.ts`              | ✅ DONE | `2026-04-02` — CATEGORY_LABELS, CATEGORY_COLORS, filterByCategory, calcProgress      |
+| `src/stores/checklist-store.ts`      | ✅ DONE | `2026-04-02` — Zustand: toggleItem, isChecked, getProgress                           |
+| CT: `progress-bar.cy.tsx`            | ✅ DONE | `2026-04-02` — 8 testes                                                              |
+| CT: `checklist-card.cy.tsx`          | ✅ DONE | `2026-04-02` — 7 testes                                                              |
+| CT: `category-filter.cy.tsx`         | ✅ DONE | `2026-04-02` — 7 testes                                                              |
+| CT: `checklist-viewer.cy.tsx`        | ✅ DONE | `2026-04-02` — 8 testes                                                              |
+| Seed: títulos PT-BR + sec-01 correto | ✅ DONE | `2026-04-02` — "Checklist de Segurança de API", sec-01 = "Verificar headers de CORS" |
+
+**Critério de conclusão da Fase 3 (código):** ✅ concluído — falta cy.checkA11y() (aguarda app rodando com DB).
 
 ---
 
@@ -149,9 +201,10 @@
 
 ## Histórico de sessões
 
-| Data              | O que foi feito                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (sessão anterior) | Fase 1: setup completo do repositório, Prisma schema + seed, CI pipeline (sem Cypress), design system                                                                                                                                                                                                                                                                                       |
-| 2026-04-01        | Cypress instalado (cypress, @cypress/code-coverage, cypress-cucumber-preprocessor, cypress-axe), `cypress.config.ts` criado com CT + E2E, `cypress/support/component.ts` e `e2e.ts` criados, job `component-tests` adicionado ao `ci.yml`, sonarcloud agora depende de ambos unit-tests e component-tests. Fase 1 (código) 100% concluída.                                                  |
-| 2026-04-02        | Fase 2 (código): NextAuth v5 beta, PrismaAdapter, proxy.ts, Sidebar, BottomNav, layouts app/auth, página /login, PlanGuard com 20 testes (100% coverage), jsdom instalado, fixes ESLint/vitest config. Próximo: step definitions E2E da auth (cypress/e2e/features/01_auth.feature).                                                                                                        |
-| 2026-04-02 (2ª)   | Fase 2 completa (código): 01_auth.feature criado em cypress/e2e/features/, step definitions em cypress/support/step_definitions/auth.ts (OAuth mockado via cy.intercept), testes de API em cypress/e2e/api/auth-api.cy.ts (401 via 307 redirect + sessão vazia, 403 isolamento de usuário), cucumber preprocessor configurado no cypress.config.ts. Próximo: Fase 3 — Módulo de Checklists. |
+| Data              | O que foi feito                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (sessão anterior) | Fase 1: setup completo do repositório, Prisma schema + seed, CI pipeline (sem Cypress), design system                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2026-04-01        | Cypress instalado (cypress, @cypress/code-coverage, cypress-cucumber-preprocessor, cypress-axe), `cypress.config.ts` criado com CT + E2E, `cypress/support/component.ts` e `e2e.ts` criados, job `component-tests` adicionado ao `ci.yml`, sonarcloud agora depende de ambos unit-tests e component-tests. Fase 1 (código) 100% concluída.                                                                                                                                                      |
+| 2026-04-02        | Fase 2 (código): NextAuth v5 beta, PrismaAdapter, proxy.ts, Sidebar, BottomNav, layouts app/auth, página /login, PlanGuard com 20 testes (100% coverage), jsdom instalado, fixes ESLint/vitest config. Próximo: step definitions E2E da auth (cypress/e2e/features/01_auth.feature).                                                                                                                                                                                                            |
+| 2026-04-02 (2ª)   | Fase 2 completa (código): 01_auth.feature criado em cypress/e2e/features/, step definitions em cypress/support/step_definitions/auth.ts (OAuth mockado via cy.intercept), testes de API em cypress/e2e/api/auth-api.cy.ts (401 via 307 redirect + sessão vazia, 403 isolamento de usuário), cucumber preprocessor configurado no cypress.config.ts. Próximo: Fase 3 — Módulo de Checklists.                                                                                                     |
+| 2026-04-02 (3ª)   | Fase 3 completa (código): lib/checklists.ts + 30 testes unitários (filterByCategory, calcProgress, CATEGORY_LABELS/COLORS), API routes GET /api/checklists e /api/checklists/[id] (auth 401, revalidate), stores/checklist-store.ts (Zustand), 4 componentes UI + 30 CT tests, páginas /checklists (client, empty state, filtro) e /checklists/[id] (Server Component), 03_checklists.feature + step definitions com mocks, seed atualizado PT-BR. Próximo: Fase 4 — Agente de IA (RAG + Chat). |

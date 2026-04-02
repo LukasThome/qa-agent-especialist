@@ -11,7 +11,7 @@ async function main() {
 
   const templates = [
     {
-      title: "API Security Checklist",
+      title: "Checklist de Segurança de API",
       description:
         "Validações essenciais de segurança para APIs REST e GraphQL.",
       category: ChecklistCategory.SECURITY,
@@ -19,7 +19,7 @@ async function main() {
       items: [
         {
           id: "sec-01",
-          content: "Verificar headers de segurança (CORS, CSP, HSTS)",
+          content: "Verificar headers de CORS",
           order: 1,
         },
         {
@@ -66,7 +66,7 @@ async function main() {
       ],
     },
     {
-      title: "Frontend QA Checklist",
+      title: "Checklist de Frontend",
       description:
         "Validações de qualidade para interfaces web: funcionalidade, responsividade e UX.",
       category: ChecklistCategory.FRONTEND,
@@ -125,7 +125,7 @@ async function main() {
       ],
     },
     {
-      title: "Backend API Testing Checklist",
+      title: "Checklist de Testes de Backend",
       description:
         "Cobertura de testes para APIs de backend: contratos, schemas e edge cases.",
       category: ChecklistCategory.BACKEND,
@@ -186,7 +186,7 @@ async function main() {
       ],
     },
     {
-      title: "Accessibility QA Checklist",
+      title: "Checklist de Acessibilidade",
       description:
         "Verificações de acessibilidade baseadas nas diretrizes WCAG 2.1 AA.",
       category: ChecklistCategory.ACCESSIBILITY,
@@ -246,7 +246,7 @@ async function main() {
       ],
     },
     {
-      title: "Performance Testing Checklist",
+      title: "Checklist de Performance",
       description:
         "Validações de performance para aplicações web: carregamento, métricas Core Web Vitals e otimizações.",
       category: ChecklistCategory.PERFORMANCE,
