@@ -34,10 +34,30 @@ jobs:
           name: unit-coverage
           path: coverage/lcov.info
 
+  component-tests:
+    name: Component Tests — Cypress CT (coverage ≥ 80%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - uses: cypress-io/github-action@v6
+        with:
+          component: true
+          command: npm run cypress:run:ct
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cypress-ct-coverage
+          path: coverage/lcov.info
+
   sonarcloud:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
-    needs: unit-tests
+    needs: [unit-tests, component-tests]
     steps:
       - uses: actions/checkout@v4
         with:

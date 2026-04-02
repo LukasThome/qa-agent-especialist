@@ -1,6 +1,7 @@
 import { PrismaClient, ChecklistCategory } from "../src/generated/prisma"
 
-const prisma = new PrismaClient()
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const prisma = new PrismaClient({} as any)
 
 async function main() {
   console.log("🌱 Seeding checklist templates...")

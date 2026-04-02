@@ -16,17 +16,26 @@
     "prepare": "husky",
     "db:push": "prisma db push",
     "db:seed": "ts-node prisma/seed.ts",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "cypress:open": "cypress open",
+    "cypress:run:e2e": "cypress run --e2e",
+    "cypress:run:ct": "cypress run --component"
   },
   "dependencies": {
+    "@auth/prisma-adapter": "^2.11.1",
     "@prisma/client": "^7.6.0",
     "dotenv": "^17.3.1",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.7.0",
     "next": "16.2.2",
+    "next-auth": "^5.0.0-beta.30",
     "prisma": "^7.6.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@cypress/code-coverage": "^4.0.3",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -36,9 +45,13 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.1",
     "@vitest/coverage-v8": "^4.1.2",
+    "cypress": "^15.13.0",
+    "cypress-axe": "^1.7.0",
+    "cypress-cucumber-preprocessor": "^4.3.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
     "husky": "^9.1.7",
+    "jsdom": "^29.0.1",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",

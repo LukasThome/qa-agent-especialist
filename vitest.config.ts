@@ -24,7 +24,14 @@ export default defineConfig({
         "src/services/**",
         "src/stores/**",
       ],
-      exclude: ["src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.test.tsx"],
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/*.spec.ts",
+        "src/**/*.test.tsx",
+        // Infrastructure/integration — not unit-testable (depend on DB and OAuth)
+        "src/lib/auth.ts",
+        "src/lib/prisma.ts",
+      ],
       thresholds: {
         statements: 80,
         branches: 80,
