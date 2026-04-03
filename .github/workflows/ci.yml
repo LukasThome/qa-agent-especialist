@@ -58,6 +58,7 @@ jobs:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
     needs: [unit-tests, component-tests]
+    continue-on-error: true # project not yet created on sonarcloud.io — remove when setup is complete
     steps:
       - uses: actions/checkout@v4
         with:
