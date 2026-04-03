@@ -1,8 +1,8 @@
-Feature: Visualização de Templates de Checklist de QA
+Feature: Visualização e Avaliação de Templates de Checklist de QA
 
   Como um Especialista de QA autenticado
-  Eu quero visualizar templates pré-definidos de checklists
-  Para padronizar e acelerar os processos de validação e testes dos projetos
+  Eu quero visualizar, avaliar e exportar templates pré-definidos de checklists
+  Para padronizar, rastrear resultados e acelerar os processos de validação dos projetos
 
   Contexto:
     Dado que eu estou autenticado no sistema
@@ -31,10 +31,32 @@ Feature: Visualização de Templates de Checklist de QA
     Quando eu clico no template "Checklist de Segurança de API"
     Então eu devo ser redirecionado para a página de detalhes do template
     E eu devo ver o título do checklist
-    E eu devo ver uma lista de itens verificáveis (checkboxes) relacionados àquele template
+    E eu devo ver uma lista de itens com botões de "Passou" e "Falhou"
 
-  Cenário: Interação local com um checklist
+  Cenário: Marcar item como passou
     Dado que eu estou na página de detalhes de um template
-    Quando eu marco o item "Verificar headers de CORS" como concluído
-    Então o checkbox do item deve aparecer marcado
-    E a barra de progresso deve ser atualizada refletindo a porcentagem de conclusão
+    Quando eu clico no botão "Passou" do item "Verificar headers de CORS"
+    Então o botão "Passou" deve aparecer ativo (aria-pressed="true")
+    E a barra de progresso deve ser atualizada refletindo a porcentagem de itens aprovados
+
+  Cenário: Marcar item como falhou e adicionar observação
+    Dado que eu estou na página de detalhes de um template
+    Quando eu clico no botão "Falhou" do item "Verificar headers de CORS"
+    Então o botão "Falhou" deve aparecer ativo (aria-pressed="true")
+    E uma área de texto de observação deve aparecer abaixo do item
+    Quando eu digito "CORS wildcard encontrado em /api/users" na área de texto
+    Então a observação deve ser salva e permanecer visível
+
+  Cenário: Resetar avaliação de um item
+    Dado que eu estou na página de detalhes de um template
+    E o item "Verificar headers de CORS" está marcado como "Passou"
+    Quando eu clico novamente no botão "Passou" do mesmo item
+    Então o item deve voltar ao estado pendente
+    E a barra de progresso deve ser atualizada
+
+  Cenário: Exportar resultado do checklist
+    Dado que eu estou na página de detalhes de um template
+    E eu marquei pelo menos um item como "Passou" e um como "Falhou"
+    Quando eu clico no botão "Exportar"
+    Então um arquivo Markdown deve ser baixado com o resumo dos resultados
+    E o arquivo deve conter as seções "Passou", "Falhou" e "Pendente"
