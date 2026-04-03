@@ -37,6 +37,7 @@ export interface TemplateItemDto {
   id: string
   content: string
   order: number
+  steps?: string[]
 }
 
 export interface TemplateDto {

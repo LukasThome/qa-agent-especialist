@@ -49,6 +49,7 @@ export default async function ChecklistDetailPage({ params }: Props) {
           id: item.id,
           content: item.content,
           order: item.order,
+          steps: item.steps,
         })),
     }
   } catch {
