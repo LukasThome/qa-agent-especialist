@@ -46,6 +46,7 @@ export async function GET(
           id: item.id,
           content: item.content,
           order: item.order,
+          steps: item.steps,
         })),
     }
 
