@@ -15,9 +15,10 @@ export default function ChecklistsPage() {
   useEffect(() => {
     fetch("/api/checklists")
       .then((r) => r.json())
-      .then((data: TemplateDto[]) => {
-        setTemplates(data)
-        setFiltered(data)
+      .then((data: unknown) => {
+        const list = Array.isArray(data) ? (data as TemplateDto[]) : []
+        setTemplates(list)
+        setFiltered(list)
       })
       .finally(() => setLoading(false))
   }, [])
