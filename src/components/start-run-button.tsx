@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Play } from "lucide-react"
 
 interface StartRunButtonProps {
-  templateId: string
+  readonly templateId: string
 }
 
 export function StartRunButton({ templateId }: StartRunButtonProps) {

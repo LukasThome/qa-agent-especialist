@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Play, CheckCircle, Clock } from "lucide-react"
+import { ArrowLeft, CheckCircle, Clock } from "lucide-react"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import {

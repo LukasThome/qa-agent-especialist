@@ -4,6 +4,12 @@ import { formatCategory } from "@/lib/checklists"
 import { User, Mail, Award, BarChart2 } from "lucide-react"
 import { SignOutButton } from "@/components/sign-out-button"
 
+function approvalRateColor(rate: number): string {
+  if (rate >= 80) return "text-green-400"
+  if (rate >= 50) return "text-amber-400"
+  return "text-red-400"
+}
+
 export default async function PerfilPage() {
   const session = await auth()
   const user = session?.user
@@ -119,12 +125,7 @@ export default async function PerfilPage() {
             label: "Taxa de aprovação",
             value: `${approvalRate}%`,
             icon: BarChart2,
-            color:
-              approvalRate >= 80
-                ? "text-green-400"
-                : approvalRate >= 50
-                  ? "text-amber-400"
-                  : "text-red-400",
+            color: approvalRateColor(approvalRate),
           },
         ].map(({ label, value, icon: Icon, color }) => (
           <div

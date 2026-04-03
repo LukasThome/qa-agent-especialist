@@ -4,6 +4,18 @@ import { prisma } from "@/lib/prisma"
 import { formatCategory, CATEGORY_COLORS } from "@/lib/checklists"
 import { CheckSquare, TrendingUp, Award, Clock, ArrowRight } from "lucide-react"
 
+function approvalRateColor(rate: number): string {
+  if (rate >= 80) return "text-green-400"
+  if (rate >= 50) return "text-amber-400"
+  return "text-red-400"
+}
+
+function approvalRateBg(rate: number): string {
+  if (rate >= 80) return "bg-green-400/10"
+  if (rate >= 50) return "bg-amber-400/10"
+  return "bg-red-400/10"
+}
+
 export default async function DashboardPage() {
   const session = await auth()
 
@@ -92,18 +104,8 @@ export default async function DashboardPage() {
             label: "Taxa de aprovação",
             value: `${stats.approvalRate}%`,
             icon: TrendingUp,
-            color:
-              stats.approvalRate >= 80
-                ? "text-green-400"
-                : stats.approvalRate >= 50
-                  ? "text-amber-400"
-                  : "text-red-400",
-            bg:
-              stats.approvalRate >= 80
-                ? "bg-green-400/10"
-                : stats.approvalRate >= 50
-                  ? "bg-amber-400/10"
-                  : "bg-red-400/10",
+            color: approvalRateColor(stats.approvalRate),
+            bg: approvalRateBg(stats.approvalRate),
           },
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <div

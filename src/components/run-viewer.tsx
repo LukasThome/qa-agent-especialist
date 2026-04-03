@@ -8,10 +8,10 @@ import { calcProgress } from "@/lib/checklists"
 import type { RunDetailDto, ItemResultDto } from "@/lib/checklists"
 
 interface RunViewerProps {
-  run: RunDetailDto
+  readonly run: RunDetailDto
 }
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text }: { readonly text: string }) {
   const [copied, setCopied] = useState(false)
 
   function handleCopy() {
@@ -34,23 +34,23 @@ function CopyButton({ text }: { text: string }) {
 
 function renderCodeText(text: string): React.ReactNode {
   const parts = text.split(/({{[^}]+}})/g)
-  return parts.map((part, i) =>
+  return parts.map((part) =>
     part.startsWith("{{") && part.endsWith("}}") ? (
-      <span key={i} className="text-amber-400">
+      <span key={part} className="text-amber-400">
         {part}
       </span>
     ) : (
-      <span key={i}>{part}</span>
+      <span key={part}>{part}</span>
     )
   )
 }
 
 function renderStepText(text: string): React.ReactNode {
   const parts = text.split(/({{[^}]+}}|`[^`]+`)/g)
-  return parts.map((part, i) => {
+  return parts.map((part) => {
     if (part.startsWith("{{") && part.endsWith("}}")) {
       return (
-        <span key={i} className="font-mono text-amber-400">
+        <span key={part} className="font-mono text-amber-400">
           {part}
         </span>
       )
@@ -58,14 +58,14 @@ function renderStepText(text: string): React.ReactNode {
     if (part.startsWith("`") && part.endsWith("`")) {
       return (
         <code
-          key={i}
+          key={part}
           className="rounded bg-[#1a2d45] px-1 font-mono text-[10px] text-[#00d4ff]"
         >
           {part.slice(1, -1)}
         </code>
       )
     }
-    return <span key={i}>{part}</span>
+    return <span key={part}>{part}</span>
   })
 }
 
@@ -128,6 +128,12 @@ function exportMarkdown(
   a.download = `checklist-${run.templateId}-${new Date().toISOString().split("T")[0]}.md`
   a.click()
   URL.revokeObjectURL(url)
+}
+
+function itemTextColor(state: "passed" | "failed" | null): string {
+  if (state === "passed") return "text-green-500/70 line-through"
+  if (state === "failed") return "text-red-400/80"
+  return "text-[#e8f4fd]"
 }
 
 export function RunViewer({ run }: RunViewerProps) {
@@ -290,13 +296,7 @@ export function RunViewer({ run }: RunViewerProps) {
             >
               <div className="flex items-start gap-3 px-4 py-3">
                 <span
-                  className={`flex-1 text-sm leading-relaxed transition-colors ${
-                    state === "passed"
-                      ? "text-green-500/70 line-through"
-                      : state === "failed"
-                        ? "text-red-400/80"
-                        : "text-[#e8f4fd]"
-                  }`}
+                  className={`flex-1 text-sm leading-relaxed transition-colors ${itemTextColor(state)}`}
                 >
                   {item.content}
                 </span>
@@ -380,7 +380,7 @@ export function RunViewer({ run }: RunViewerProps) {
                     const codeContent = isCodeBlock ? step.slice(1, -1) : null
 
                     return (
-                      <li key={i} className="flex gap-2.5 text-xs">
+                      <li key={step} className="flex gap-2.5 text-xs">
                         <span className="mt-0.5 flex-shrink-0 font-mono text-[#3d5a73]">
                           {i + 1}.
                         </span>

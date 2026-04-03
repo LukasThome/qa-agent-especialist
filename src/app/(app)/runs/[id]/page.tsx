@@ -11,7 +11,7 @@ import {
 import { RunViewer } from "@/components/run-viewer"
 
 interface Props {
-  params: Promise<{ id: string }>
+  readonly params: Promise<{ id: string }>
 }
 
 export default async function RunPage({ params }: Props) {
