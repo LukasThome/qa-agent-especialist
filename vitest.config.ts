@@ -31,6 +31,12 @@ export default defineConfig({
         // Infrastructure/integration — not unit-testable (depend on DB and OAuth)
         "src/lib/auth.ts",
         "src/lib/prisma.ts",
+        // Auth config — depends on NextAuth internals and OAuth providers
+        "src/lib/auth.config.ts",
+        // Pure data modules — no executable logic to test
+        "src/lib/dev-fixtures.ts",
+        // Low-level stubs/patches — not application logic
+        "src/lib/prisma-mongodb-wasm-stub.mjs",
       ],
       thresholds: {
         statements: 80,
