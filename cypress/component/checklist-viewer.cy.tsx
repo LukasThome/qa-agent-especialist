@@ -1,5 +1,6 @@
 import { ChecklistViewer } from "../../src/components/checklist-viewer"
 import type { TemplateDetailDto } from "../../src/lib/checklists"
+import { useChecklistStore } from "../../src/stores/checklist-store"
 
 const MOCK_TEMPLATE: TemplateDetailDto = {
   id: "tpl-security",
@@ -21,6 +22,7 @@ const MOCK_TEMPLATE: TemplateDetailDto = {
 
 describe("<ChecklistViewer />", () => {
   beforeEach(() => {
+    useChecklistStore.setState({ checkedItems: {} })
     cy.mount(<ChecklistViewer template={MOCK_TEMPLATE} />)
   })
 
