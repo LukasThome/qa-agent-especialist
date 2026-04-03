@@ -2,91 +2,139 @@ import { describe, it, expect, beforeEach } from "vitest"
 import { useChecklistStore } from "../checklist-store"
 
 beforeEach(() => {
-  useChecklistStore.setState({ checkedItems: {} })
+  useChecklistStore.setState({ itemStates: {}, itemNotes: {} })
 })
 
-describe("toggleItem", () => {
-  it("marks an item as checked", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    expect(useChecklistStore.getState().isChecked("tmpl-1", "item-a")).toBe(
-      true
+describe("setItemState / getItemState", () => {
+  it("marks an item as passed", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    expect(useChecklistStore.getState().getItemState("tmpl-1", "item-a")).toBe(
+      "passed"
     )
   })
 
-  it("unchecks an already-checked item", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    expect(useChecklistStore.getState().isChecked("tmpl-1", "item-a")).toBe(
-      false
+  it("marks an item as failed", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "failed")
+    expect(useChecklistStore.getState().getItemState("tmpl-1", "item-a")).toBe(
+      "failed"
+    )
+  })
+
+  it("resets an item to null (pending)", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", null)
+    expect(
+      useChecklistStore.getState().getItemState("tmpl-1", "item-a")
+    ).toBeNull()
+  })
+
+  it("switches state from passed to failed", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "failed")
+    expect(useChecklistStore.getState().getItemState("tmpl-1", "item-a")).toBe(
+      "failed"
     )
   })
 
   it("keeps items from different templates independent", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    expect(useChecklistStore.getState().isChecked("tmpl-2", "item-a")).toBe(
-      false
-    )
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    expect(
+      useChecklistStore.getState().getItemState("tmpl-2", "item-a")
+    ).toBeNull()
+  })
+
+  it("returns null for an item that was never set", () => {
+    expect(
+      useChecklistStore.getState().getItemState("tmpl-1", "item-x")
+    ).toBeNull()
   })
 
   it("keeps other items in the same template untouched", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-b")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a") // uncheck a
-    expect(useChecklistStore.getState().isChecked("tmpl-1", "item-b")).toBe(
-      true
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-b", "failed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", null)
+    expect(useChecklistStore.getState().getItemState("tmpl-1", "item-b")).toBe(
+      "failed"
     )
   })
 })
 
-describe("isChecked", () => {
-  it("returns false for an item that has never been toggled", () => {
-    expect(useChecklistStore.getState().isChecked("tmpl-1", "item-x")).toBe(
-      false
+describe("setItemNote / getItemNote", () => {
+  it("saves a note for a failed item", () => {
+    useChecklistStore.getState().setItemNote("tmpl-1", "item-a", "Falhou no IE")
+    expect(useChecklistStore.getState().getItemNote("tmpl-1", "item-a")).toBe(
+      "Falhou no IE"
     )
   })
 
-  it("returns false for an unknown template", () => {
-    expect(useChecklistStore.getState().isChecked("unknown", "item-x")).toBe(
-      false
+  it("returns empty string when no note exists", () => {
+    expect(useChecklistStore.getState().getItemNote("tmpl-1", "item-x")).toBe(
+      ""
+    )
+  })
+
+  it("clears a note when set to empty string", () => {
+    useChecklistStore.getState().setItemNote("tmpl-1", "item-a", "Falhou")
+    useChecklistStore.getState().setItemNote("tmpl-1", "item-a", "")
+    expect(useChecklistStore.getState().getItemNote("tmpl-1", "item-a")).toBe(
+      ""
+    )
+  })
+
+  it("keeps notes from different templates independent", () => {
+    useChecklistStore.getState().setItemNote("tmpl-1", "item-a", "Nota A")
+    expect(useChecklistStore.getState().getItemNote("tmpl-2", "item-a")).toBe(
+      ""
     )
   })
 })
 
-describe("getCheckedCount", () => {
-  it("returns 0 when no items are checked", () => {
-    expect(useChecklistStore.getState().getCheckedCount("tmpl-1")).toBe(0)
+describe("getStats", () => {
+  it("returns all pending when no states are set", () => {
+    const stats = useChecklistStore.getState().getStats("tmpl-1", 5)
+    expect(stats).toEqual({ passed: 0, failed: 0, pending: 5, percent: 0 })
   })
 
-  it("returns the correct count after checking items", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-b")
-    expect(useChecklistStore.getState().getCheckedCount("tmpl-1")).toBe(2)
+  it("counts passed, failed and pending correctly", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-b", "passed")
+    useChecklistStore.getState().setItemState("tmpl-1", "item-c", "failed")
+    const stats = useChecklistStore.getState().getStats("tmpl-1", 5)
+    expect(stats.passed).toBe(2)
+    expect(stats.failed).toBe(1)
+    expect(stats.pending).toBe(2)
   })
 
-  it("decrements when an item is unchecked", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-b")
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    expect(useChecklistStore.getState().getCheckedCount("tmpl-1")).toBe(1)
+  it("percent is based on passed / total", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    const stats = useChecklistStore.getState().getStats("tmpl-1", 4)
+    expect(stats.percent).toBe(25)
+  })
+
+  it("returns 100% when all items passed", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
+    const stats = useChecklistStore.getState().getStats("tmpl-1", 1)
+    expect(stats.percent).toBe(100)
+  })
+
+  it("returns 0% when totalItems is 0", () => {
+    const stats = useChecklistStore.getState().getStats("tmpl-1", 0)
+    expect(stats.percent).toBe(0)
   })
 })
 
 describe("getProgress", () => {
-  it("returns 0 when nothing is checked", () => {
+  it("returns 0 when nothing is set", () => {
     expect(useChecklistStore.getState().getProgress("tmpl-1", 10)).toBe(0)
   })
 
-  it("returns 100 when all items are checked", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
+  it("returns 100 when all items passed", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "passed")
     expect(useChecklistStore.getState().getProgress("tmpl-1", 1)).toBe(100)
   })
 
-  it("returns 50 for half completion", () => {
-    useChecklistStore.getState().toggleItem("tmpl-1", "item-a")
-    expect(useChecklistStore.getState().getProgress("tmpl-1", 2)).toBe(50)
-  })
-
-  it("returns 0 when totalItems is 0", () => {
-    expect(useChecklistStore.getState().getProgress("tmpl-1", 0)).toBe(0)
+  it("failed items do not count toward progress", () => {
+    useChecklistStore.getState().setItemState("tmpl-1", "item-a", "failed")
+    expect(useChecklistStore.getState().getProgress("tmpl-1", 2)).toBe(0)
   })
 })
