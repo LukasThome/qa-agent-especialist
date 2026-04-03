@@ -1,26 +1,44 @@
 import NextAuth from "next-auth"
-import Google from "next-auth/providers/google"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/lib/prisma"
+import { authConfig } from "./auth.config"
 import type { Plan } from "@/generated/prisma/client"
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const {
+  handlers,
+  auth: _auth,
+  signIn,
+  signOut,
+} = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
-  providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-  ],
-  callbacks: {
-    session({ session, user }) {
-      session.user.id = user.id
-      session.user.plan = (user as unknown as { plan: Plan }).plan
-      return session
-    },
-  },
-  pages: {
-    signIn: "/login",
-    error: "/login",
-  },
 })
+
+/**
+ * Auth wrapper com suporte a DEV_USER_EMAIL.
+ * Quando DEV_USER_EMAIL está definido em desenvolvimento, retorna uma sessão
+ * mock sem precisar do Google OAuth ou do banco de dados.
+ *
+ * Uso: `const session = await auth()` — funciona em Server Components e Route Handlers.
+ */
+const DEV_EMAIL = process.env.DEV_USER_EMAIL
+const DEV_NAME = process.env.DEV_USER_NAME ?? "Dev User"
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function auth(): Promise<any> {
+  if (process.env.NODE_ENV === "development" && DEV_EMAIL) {
+    return {
+      user: {
+        id: "dev-user-id",
+        name: DEV_NAME,
+        email: DEV_EMAIL,
+        image: null,
+        plan: "FREE" as Plan,
+      },
+      expires: "9999-12-31",
+    }
+  }
+  return _auth()
+}
+
+export { handlers, signIn, signOut }

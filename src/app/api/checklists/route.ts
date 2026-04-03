@@ -14,26 +14,34 @@ export async function GET(request: NextRequest) {
 
   const category = request.nextUrl.searchParams.get("category")
 
-  const templates = await prisma.template.findMany({
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      category: true,
-      locale: true,
-      items: true,
-    },
-    orderBy: { createdAt: "asc" },
-  })
+  try {
+    const templates = await prisma.template.findMany({
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        locale: true,
+        items: true,
+      },
+      orderBy: { createdAt: "asc" },
+    })
 
-  const dtos: TemplateDto[] = templates.map((t) => ({
-    id: t.id,
-    title: t.title,
-    description: t.description,
-    category: t.category,
-    itemCount: t.items.length,
-    locale: t.locale,
-  }))
+    const dtos: TemplateDto[] = templates.map((t) => ({
+      id: t.id,
+      title: t.title,
+      description: t.description,
+      category: t.category,
+      itemCount: t.items.length,
+      locale: t.locale,
+    }))
 
-  return Response.json(filterByCategory(dtos, category))
+    return Response.json(filterByCategory(dtos, category))
+  } catch {
+    if (process.env.NODE_ENV === "development") {
+      const { DEV_TEMPLATES } = await import("@/lib/dev-fixtures")
+      return Response.json(filterByCategory(DEV_TEMPLATES, category))
+    }
+    return Response.json({ error: "Service unavailable" }, { status: 503 })
+  }
 }

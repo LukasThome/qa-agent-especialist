@@ -18,35 +18,45 @@ export default async function ChecklistDetailPage({ params }: Props) {
   const { id } = await params
   const session = await auth()
 
-  const template = await prisma.template.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      category: true,
-      locale: true,
-      items: true,
-    },
-  })
+  let dto: TemplateDetailDto
 
-  if (!template) notFound()
+  try {
+    const template = await prisma.template.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        locale: true,
+        items: true,
+      },
+    })
 
-  const dto: TemplateDetailDto = {
-    id: template.id,
-    title: template.title,
-    description: template.description,
-    category: template.category,
-    itemCount: template.items.length,
-    locale: template.locale,
-    items: template.items
-      .slice()
-      .sort((a, b) => a.order - b.order)
-      .map((item) => ({
-        id: item.id,
-        content: item.content,
-        order: item.order,
-      })),
+    if (!template) notFound()
+
+    dto = {
+      id: template.id,
+      title: template.title,
+      description: template.description,
+      category: template.category,
+      itemCount: template.items.length,
+      locale: template.locale,
+      items: template.items
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map((item) => ({
+          id: item.id,
+          content: item.content,
+          order: item.order,
+        })),
+    }
+  } catch {
+    if (process.env.NODE_ENV !== "development")
+      throw new Error("DB unavailable")
+    const { DEV_TEMPLATE_DETAILS, DEV_TEMPLATES } =
+      await import("@/lib/dev-fixtures")
+    dto = DEV_TEMPLATE_DETAILS[id] ?? DEV_TEMPLATE_DETAILS[DEV_TEMPLATES[0].id]
   }
 
   const colors = CATEGORY_COLORS[dto.category] ?? {
