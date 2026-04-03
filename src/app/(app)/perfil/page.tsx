@@ -1,14 +1,8 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { formatCategory } from "@/lib/checklists"
+import { formatCategory, approvalRateColor } from "@/lib/checklists"
 import { User, Mail, Award, BarChart2 } from "lucide-react"
 import { SignOutButton } from "@/components/sign-out-button"
-
-function approvalRateColor(rate: number): string {
-  if (rate >= 80) return "text-green-400"
-  if (rate >= 50) return "text-amber-400"
-  return "text-red-400"
-}
 
 export default async function PerfilPage() {
   const session = await auth()
@@ -72,6 +66,7 @@ export default async function PerfilPage() {
           <img
             src={user.image}
             alt={user.name ?? "Avatar"}
+            referrerPolicy="no-referrer"
             className="h-16 w-16 rounded-full ring-2 ring-[#1a2d45]"
           />
         ) : (

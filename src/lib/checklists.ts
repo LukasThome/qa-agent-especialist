@@ -78,6 +78,15 @@ export interface RunDetailDto extends RunDto {
 }
 
 /**
+ * Returns a Tailwind text color class based on approval rate thresholds.
+ */
+export function approvalRateColor(rate: number): string {
+  if (rate >= 80) return "text-green-400"
+  if (rate >= 50) return "text-amber-400"
+  return "text-red-400"
+}
+
+/**
  * Filters a list of templates by category (case-insensitive).
  * Returns all templates if category is null or empty.
  */

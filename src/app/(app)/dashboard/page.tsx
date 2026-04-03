@@ -1,14 +1,12 @@
 import Link from "next/link"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { formatCategory, CATEGORY_COLORS } from "@/lib/checklists"
+import {
+  formatCategory,
+  CATEGORY_COLORS,
+  approvalRateColor,
+} from "@/lib/checklists"
 import { CheckSquare, TrendingUp, Award, Clock, ArrowRight } from "lucide-react"
-
-function approvalRateColor(rate: number): string {
-  if (rate >= 80) return "text-green-400"
-  if (rate >= 50) return "text-amber-400"
-  return "text-red-400"
-}
 
 function approvalRateBg(rate: number): string {
   if (rate >= 80) return "bg-green-400/10"

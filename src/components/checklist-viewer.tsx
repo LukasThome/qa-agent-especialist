@@ -1,71 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronDown, Copy, Check, X, Download } from "lucide-react"
+import { ChevronDown, Check, X, Download } from "lucide-react"
 import { useChecklistStore } from "@/stores/checklist-store"
 import { ProgressBar } from "./progress-bar"
+import {
+  CopyButton,
+  renderCodeText,
+  renderStepText,
+} from "./checklist-render-utils"
 import type { TemplateDetailDto } from "@/lib/checklists"
 
 interface ChecklistViewerProps {
   template: TemplateDetailDto
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
-
-  function handleCopy() {
-    navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      aria-label="Copiar"
-      className="flex-shrink-0 text-[#3d5a73] transition-colors hover:text-[#7a9bbc]"
-    >
-      {copied ? <Check size={12} /> : <Copy size={12} />}
-    </button>
-  )
-}
-
-function renderCodeText(text: string): React.ReactNode {
-  const parts = text.split(/({{[^}]+}})/g)
-  return parts.map((part, i) =>
-    part.startsWith("{{") && part.endsWith("}}") ? (
-      <span key={i} className="text-amber-400">
-        {part}
-      </span>
-    ) : (
-      <span key={i}>{part}</span>
-    )
-  )
-}
-
-function renderStepText(text: string): React.ReactNode {
-  const parts = text.split(/({{[^}]+}}|`[^`]+`)/g)
-  return parts.map((part, i) => {
-    if (part.startsWith("{{") && part.endsWith("}}")) {
-      return (
-        <span key={i} className="font-mono text-amber-400">
-          {part}
-        </span>
-      )
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={i}
-          className="rounded bg-[#1a2d45] px-1 font-mono text-[10px] text-[#00d4ff]"
-        >
-          {part.slice(1, -1)}
-        </code>
-      )
-    }
-    return <span key={i}>{part}</span>
-  })
 }
 
 function exportMarkdown(

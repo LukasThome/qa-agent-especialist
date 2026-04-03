@@ -69,6 +69,12 @@ jobs:
         with:
           name: unit-coverage
           path: coverage
+      - uses: actions/download-artifact@v4
+        with:
+          name: cypress-ct-coverage
+          path: coverage-ct
+      - name: Merge coverage reports
+        run: cat coverage/lcov.info coverage-ct/lcov.info > coverage/lcov-merged.info
       - uses: SonarSource/sonarqube-scan-action@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
