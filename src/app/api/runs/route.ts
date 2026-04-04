@@ -1,31 +1,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toRunDto } from "@/lib/run-mapper"
 import type { RunDto } from "@/lib/checklists"
-
-function toRunDto(run: {
-  id: string
-  templateId: string
-  title: string
-  category: string
-  itemCount: number
-  itemResults: { state: string }[]
-  completedAt: Date | null
-  createdAt: Date
-  updatedAt: Date
-}): RunDto {
-  return {
-    id: run.id,
-    templateId: run.templateId,
-    title: run.title,
-    category: run.category,
-    itemCount: run.itemCount,
-    passedCount: run.itemResults.filter((r) => r.state === "passed").length,
-    failedCount: run.itemResults.filter((r) => r.state === "failed").length,
-    completedAt: run.completedAt?.toISOString() ?? null,
-    createdAt: run.createdAt.toISOString(),
-    updatedAt: run.updatedAt.toISOString(),
-  }
-}
 
 // GET /api/runs — list user's runs (most recent first)
 export async function GET() {

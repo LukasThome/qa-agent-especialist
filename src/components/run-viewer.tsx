@@ -8,73 +8,16 @@ import {
   CopyButton,
   renderCodeText,
   renderStepText,
+  exportMarkdown,
 } from "./checklist-render-utils"
-import { calcProgress } from "@/lib/checklists"
-import type { RunDetailDto, ItemResultDto } from "@/lib/checklists"
+import {
+  calcProgress,
+  type RunDetailDto,
+  type ItemResultDto,
+} from "@/lib/checklists"
 
 interface RunViewerProps {
   readonly run: RunDetailDto
-}
-
-function exportMarkdown(
-  run: RunDetailDto,
-  results: Map<string, ItemResultDto>
-) {
-  const date = new Date().toLocaleDateString("pt-BR")
-  const passed = run.items.filter((i) => results.get(i.id)?.state === "passed")
-  const failed = run.items.filter((i) => results.get(i.id)?.state === "failed")
-  const pending = run.items.filter((i) => !results.has(i.id))
-  const percent = calcProgress(passed.length, run.itemCount)
-
-  const lines: string[] = [
-    `# ${run.title} — Resultado`,
-    "",
-    `**Data:** ${date}  `,
-    `**Categoria:** ${run.category}  `,
-    "",
-    "## Resumo",
-    "",
-    "| Status | Itens |",
-    "|--------|-------|",
-    `| ✅ Passou | ${passed.length} |`,
-    `| ❌ Falhou | ${failed.length} |`,
-    `| ⏳ Pendente | ${pending.length} |`,
-    "",
-    `**Progresso:** ${passed.length}/${run.itemCount} (${percent}%)`,
-    "",
-    "---",
-    "",
-  ]
-
-  if (passed.length > 0) {
-    lines.push(`## ✅ Passou (${passed.length})`, "")
-    passed.forEach((i) => lines.push(`- ${i.content}`))
-    lines.push("")
-  }
-
-  if (failed.length > 0) {
-    lines.push(`## ❌ Falhou (${failed.length})`, "")
-    failed.forEach((i) => {
-      lines.push(`- **${i.content}**`)
-      const note = results.get(i.id)?.note
-      if (note) lines.push(`  > ${note}`)
-    })
-    lines.push("")
-  }
-
-  if (pending.length > 0) {
-    lines.push(`## ⏳ Pendente (${pending.length})`, "")
-    pending.forEach((i) => lines.push(`- ${i.content}`))
-    lines.push("")
-  }
-
-  const blob = new Blob([lines.join("\n")], { type: "text/markdown" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `checklist-${run.templateId}-${new Date().toISOString().split("T")[0]}.md`
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 function itemTextColor(state: "passed" | "failed" | null): string {
@@ -196,7 +139,17 @@ export function RunViewer({ run }: RunViewerProps) {
           <button
             type="button"
             data-testid="export-button"
-            onClick={() => exportMarkdown(run, results)}
+            onClick={() =>
+              exportMarkdown({
+                title: run.title,
+                category: run.category,
+                filename: `checklist-${run.templateId}-${new Date().toISOString().split("T")[0]}`,
+                totalItems: run.itemCount,
+                items: run.items,
+                getState: (id) => results.get(id)?.state ?? null,
+                getNote: (id) => results.get(id)?.note,
+              })
+            }
             className="flex items-center gap-1.5 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-3 py-1.5 text-xs text-[#7a9bbc] transition-colors hover:border-[#00d4ff]/40 hover:text-[#00d4ff]"
             aria-label="Exportar resultado"
           >

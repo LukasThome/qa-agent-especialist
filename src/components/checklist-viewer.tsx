@@ -8,79 +8,12 @@ import {
   CopyButton,
   renderCodeText,
   renderStepText,
+  exportMarkdown,
 } from "./checklist-render-utils"
 import type { TemplateDetailDto } from "@/lib/checklists"
 
 interface ChecklistViewerProps {
   template: TemplateDetailDto
-}
-
-function exportMarkdown(
-  template: TemplateDetailDto,
-  getItemState: (tid: string, iid: string) => "passed" | "failed" | null,
-  getItemNote: (tid: string, iid: string) => string
-) {
-  const date = new Date().toLocaleDateString("pt-BR")
-  const passed = template.items.filter(
-    (i) => getItemState(template.id, i.id) === "passed"
-  )
-  const failed = template.items.filter(
-    (i) => getItemState(template.id, i.id) === "failed"
-  )
-  const pending = template.items.filter(
-    (i) => getItemState(template.id, i.id) === null
-  )
-  const percent = Math.round((passed.length / template.items.length) * 100) || 0
-
-  const lines: string[] = [
-    `# ${template.title} — Resultado`,
-    "",
-    `**Data:** ${date}  `,
-    `**Categoria:** ${template.category}  `,
-    "",
-    "## Resumo",
-    "",
-    "| Status | Itens |",
-    "|--------|-------|",
-    `| ✅ Passou | ${passed.length} |`,
-    `| ❌ Falhou | ${failed.length} |`,
-    `| ⏳ Pendente | ${pending.length} |`,
-    "",
-    `**Progresso:** ${passed.length}/${template.items.length} (${percent}%)`,
-    "",
-    "---",
-    "",
-  ]
-
-  if (passed.length > 0) {
-    lines.push(`## ✅ Passou (${passed.length})`, "")
-    passed.forEach((i) => lines.push(`- ${i.content}`))
-    lines.push("")
-  }
-
-  if (failed.length > 0) {
-    lines.push(`## ❌ Falhou (${failed.length})`, "")
-    failed.forEach((i) => {
-      lines.push(`- **${i.content}**`)
-      const note = getItemNote(template.id, i.id)
-      if (note) lines.push(`  > ${note}`)
-    })
-    lines.push("")
-  }
-
-  if (pending.length > 0) {
-    lines.push(`## ⏳ Pendente (${pending.length})`, "")
-    pending.forEach((i) => lines.push(`- ${i.content}`))
-    lines.push("")
-  }
-
-  const blob = new Blob([lines.join("\n")], { type: "text/markdown" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `checklist-${template.id}-${new Date().toISOString().split("T")[0]}.md`
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 export function ChecklistViewer({ template }: ChecklistViewerProps) {
@@ -115,7 +48,17 @@ export function ChecklistViewer({ template }: ChecklistViewerProps) {
         <button
           type="button"
           data-testid="export-button"
-          onClick={() => exportMarkdown(template, getItemState, getItemNote)}
+          onClick={() =>
+            exportMarkdown({
+              title: template.title,
+              category: template.category,
+              filename: `checklist-${template.id}-${new Date().toISOString().split("T")[0]}`,
+              totalItems: template.items.length,
+              items: template.items,
+              getState: (id) => getItemState(template.id, id),
+              getNote: (id) => getItemNote(template.id, id) || undefined,
+            })
+          }
           className="flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-3 py-1.5 text-xs text-[#7a9bbc] transition-colors hover:border-[#00d4ff]/40 hover:text-[#00d4ff]"
           aria-label="Exportar resultado"
         >

@@ -1,45 +1,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toRunDetailDto } from "@/lib/run-mapper"
 import type { RunDetailDto, ItemResultDto } from "@/lib/checklists"
-
-function toRunDetailDto(
-  run: {
-    id: string
-    templateId: string
-    title: string
-    category: string
-    itemCount: number
-    itemResults: { itemId: string; state: string; note: string | null }[]
-    completedAt: Date | null
-    createdAt: Date
-    updatedAt: Date
-  },
-  items: { id: string; content: string; order: number; steps: string[] }[]
-): RunDetailDto {
-  return {
-    id: run.id,
-    templateId: run.templateId,
-    title: run.title,
-    category: run.category,
-    itemCount: run.itemCount,
-    passedCount: run.itemResults.filter((r) => r.state === "passed").length,
-    failedCount: run.itemResults.filter((r) => r.state === "failed").length,
-    completedAt: run.completedAt?.toISOString() ?? null,
-    createdAt: run.createdAt.toISOString(),
-    updatedAt: run.updatedAt.toISOString(),
-    items: items.map((i) => ({
-      id: i.id,
-      content: i.content,
-      order: i.order,
-      steps: i.steps,
-    })),
-    itemResults: run.itemResults.map((r) => ({
-      itemId: r.itemId,
-      state: r.state as "passed" | "failed",
-      note: r.note ?? undefined,
-    })),
-  }
-}
 
 // GET /api/runs/[id]
 export async function GET(
@@ -65,11 +27,7 @@ export async function GET(
       select: { items: true },
     })
 
-    const items = (template?.items ?? [])
-      .slice()
-      .sort((a, b) => a.order - b.order)
-
-    return Response.json(toRunDetailDto(run, items))
+    return Response.json(toRunDetailDto(run, template?.items ?? []))
   } catch {
     if (process.env.NODE_ENV === "development") {
       const { DEV_TEMPLATE_DETAILS } = await import("@/lib/dev-fixtures")

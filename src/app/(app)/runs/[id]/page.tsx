@@ -8,6 +8,7 @@ import {
   CATEGORY_COLORS,
   type RunDetailDto,
 } from "@/lib/checklists"
+import { toRunDetailDto } from "@/lib/run-mapper"
 import { RunViewer } from "@/components/run-viewer"
 
 interface Props {
@@ -30,33 +31,7 @@ export default async function RunPage({ params }: Props) {
       select: { items: true },
     })
 
-    const items = (template?.items ?? [])
-      .slice()
-      .sort((a, b) => a.order - b.order)
-
-    dto = {
-      id: run.id,
-      templateId: run.templateId,
-      title: run.title,
-      category: run.category,
-      itemCount: run.itemCount,
-      passedCount: run.itemResults.filter((r) => r.state === "passed").length,
-      failedCount: run.itemResults.filter((r) => r.state === "failed").length,
-      completedAt: run.completedAt?.toISOString() ?? null,
-      createdAt: run.createdAt.toISOString(),
-      updatedAt: run.updatedAt.toISOString(),
-      items: items.map((i) => ({
-        id: i.id,
-        content: i.content,
-        order: i.order,
-        steps: i.steps,
-      })),
-      itemResults: run.itemResults.map((r) => ({
-        itemId: r.itemId,
-        state: r.state as "passed" | "failed",
-        note: r.note ?? undefined,
-      })),
-    }
+    dto = toRunDetailDto(run, template?.items ?? [])
   } catch {
     if (process.env.NODE_ENV !== "development")
       throw new Error("DB unavailable")
