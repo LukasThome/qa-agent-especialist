@@ -9,6 +9,7 @@ import {
   type TemplateDetailDto,
   type RunDto,
 } from "@/lib/checklists"
+import { toRunDto } from "@/lib/run-mapper"
 import { StartRunButton } from "@/components/start-run-button"
 
 interface Props {
@@ -62,18 +63,7 @@ export default async function ChecklistDetailPage({ params }: Props) {
         take: 10,
       })
 
-      previousRuns = runs.map((r) => ({
-        id: r.id,
-        templateId: r.templateId,
-        title: r.title,
-        category: r.category,
-        itemCount: r.itemCount,
-        passedCount: r.itemResults.filter((x) => x.state === "passed").length,
-        failedCount: r.itemResults.filter((x) => x.state === "failed").length,
-        completedAt: r.completedAt?.toISOString() ?? null,
-        createdAt: r.createdAt.toISOString(),
-        updatedAt: r.updatedAt.toISOString(),
-      }))
+      previousRuns = runs.map(toRunDto)
     }
   } catch {
     if (process.env.NODE_ENV !== "development")

@@ -76,6 +76,7 @@ export function Sidebar({ session }: SidebarProps) {
             <img
               src={session.user.image}
               alt={session.user.name ?? "Avatar"}
+              referrerPolicy="no-referrer"
               className="h-8 w-8 rounded-full"
             />
           ) : (
