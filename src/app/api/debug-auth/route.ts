@@ -7,9 +7,9 @@ import { prisma } from "@/lib/prisma"
 export async function GET() {
   const results: Record<string, unknown> = {}
 
-  // 1. Testa conexão básica
+  // 1. Testa conexão básica (MongoDB ping)
   try {
-    await prisma.$queryRawUnsafe("{ ping: 1 }")
+    await prisma.$runCommandRaw({ ping: 1 })
     results.ping = "ok"
   } catch (e) {
     results.ping = { error: String(e) }
