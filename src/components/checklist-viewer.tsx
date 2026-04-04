@@ -89,7 +89,24 @@ export function ChecklistViewer({ template }: ChecklistViewerProps) {
               data-testid="checklist-item"
               className="rounded-lg border border-[#1a2d45] bg-[#0c1524] transition-colors hover:border-[#1a2d45]/80"
             >
-              <div className="flex items-start gap-3 px-4 py-3">
+              <div className="flex items-start gap-2 px-3 py-3">
+                {hasSteps ? (
+                  <button
+                    type="button"
+                    data-testid="expand-steps-button"
+                    onClick={() => toggleExpand(item.id)}
+                    aria-expanded={expanded}
+                    aria-label={expanded ? "Ocultar passos" : "Ver passos"}
+                    className="mt-0.5 flex-shrink-0 rounded p-0.5 text-[#3d5a73] transition-colors hover:text-[#7a9bbc]"
+                  >
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform ${expanded ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                ) : (
+                  <span className="mt-0.5 w-[18px] flex-shrink-0" />
+                )}
                 <span
                   className={`flex-1 text-sm leading-relaxed transition-colors ${
                     state === "passed"
@@ -131,21 +148,6 @@ export function ChecklistViewer({ template }: ChecklistViewerProps) {
                   >
                     <X size={15} />
                   </button>
-                  {hasSteps && (
-                    <button
-                      type="button"
-                      data-testid="expand-steps-button"
-                      onClick={() => toggleExpand(item.id)}
-                      aria-expanded={expanded}
-                      aria-label={expanded ? "Ocultar passos" : "Ver passos"}
-                      className="rounded p-1 text-[#3d5a73] transition-colors hover:text-[#7a9bbc]"
-                    >
-                      <ChevronDown
-                        size={15}
-                        className={`transition-transform ${expanded ? "rotate-180" : ""}`}
-                      />
-                    </button>
-                  )}
                 </div>
               </div>
 
