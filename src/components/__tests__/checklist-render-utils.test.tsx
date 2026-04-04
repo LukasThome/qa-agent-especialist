@@ -4,6 +4,7 @@ import {
   CopyButton,
   renderCodeText,
   renderStepText,
+  exportMarkdown,
 } from "../checklist-render-utils"
 
 describe("renderCodeText", () => {
@@ -88,5 +89,104 @@ describe("CopyButton", () => {
     fireEvent.click(screen.getByRole("button"))
     act(() => vi.advanceTimersByTime(2000))
     expect(screen.getByRole("button", { name: "Copiar" })).toBeInTheDocument()
+  })
+})
+
+describe("exportMarkdown", () => {
+  const clickSpy = vi.fn()
+  let capturedBlobContent = ""
+
+  beforeEach(() => {
+    capturedBlobContent = ""
+    const OriginalBlob = global.Blob
+    vi.stubGlobal(
+      "Blob",
+      class MockBlob extends OriginalBlob {
+        constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+          super(parts, options)
+          capturedBlobContent = (parts as string[])?.join("") ?? ""
+        }
+      }
+    )
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fake")
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(vi.fn())
+    vi.spyOn(document, "createElement").mockImplementation((tag) => {
+      if (tag === "a") {
+        return {
+          href: "",
+          download: "",
+          click: clickSpy,
+        } as unknown as HTMLElement
+      }
+      return document.createElement.call(document, tag)
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  const items = [
+    { id: "i1", content: "Item A" },
+    { id: "i2", content: "Item B" },
+    { id: "i3", content: "Item C" },
+  ]
+
+  it("triggers download and revokes the object URL", () => {
+    exportMarkdown({
+      title: "T",
+      category: "BACKEND",
+      filename: "my-file",
+      totalItems: 3,
+      items,
+      getState: () => null,
+      getNote: () => undefined,
+    })
+    expect(clickSpy).toHaveBeenCalled()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:fake")
+  })
+
+  it("includes passed items section when items passed", () => {
+    exportMarkdown({
+      title: "T",
+      category: "C",
+      filename: "f",
+      totalItems: 3,
+      items,
+      getState: (id) => (id === "i1" ? "passed" : null),
+      getNote: () => undefined,
+    })
+    expect(capturedBlobContent).toContain("✅ Passou")
+    expect(capturedBlobContent).toContain("Item A")
+  })
+
+  it("includes failed items section with note", () => {
+    exportMarkdown({
+      title: "T",
+      category: "C",
+      filename: "f",
+      totalItems: 3,
+      items,
+      getState: (id) => (id === "i2" ? "failed" : null),
+      getNote: (id) => (id === "i2" ? "broke here" : undefined),
+    })
+    expect(capturedBlobContent).toContain("❌ Falhou")
+    expect(capturedBlobContent).toContain("Item B")
+    expect(capturedBlobContent).toContain("broke here")
+  })
+
+  it("omits note line when note is undefined", () => {
+    exportMarkdown({
+      title: "T",
+      category: "C",
+      filename: "f",
+      totalItems: 3,
+      items,
+      getState: (id) => (id === "i2" ? "failed" : null),
+      getNote: () => undefined,
+    })
+    expect(capturedBlobContent).toContain("❌ Falhou")
+    expect(capturedBlobContent).not.toContain("> ")
   })
 })
