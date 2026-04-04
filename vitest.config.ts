@@ -23,6 +23,11 @@ export default defineConfig({
         "src/utils/**",
         "src/services/**",
         "src/stores/**",
+        // New components added in this codebase — pre-existing ones are covered by Cypress CT
+        "src/components/checklist-render-utils.tsx",
+        "src/components/run-viewer.tsx",
+        "src/components/start-run-button.tsx",
+        "src/components/sign-out-button.tsx",
       ],
       exclude: [
         "src/**/*.test.ts",

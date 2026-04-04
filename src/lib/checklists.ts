@@ -53,6 +53,39 @@ export interface TemplateDetailDto extends TemplateDto {
   items: TemplateItemDto[]
 }
 
+export interface ItemResultDto {
+  itemId: string
+  state: "passed" | "failed"
+  note?: string
+}
+
+export interface RunDto {
+  id: string
+  templateId: string
+  title: string
+  category: string
+  itemCount: number
+  passedCount: number
+  failedCount: number
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface RunDetailDto extends RunDto {
+  items: TemplateItemDto[]
+  itemResults: ItemResultDto[]
+}
+
+/**
+ * Returns a Tailwind text color class based on approval rate thresholds.
+ */
+export function approvalRateColor(rate: number): string {
+  if (rate >= 80) return "text-green-400"
+  if (rate >= 50) return "text-amber-400"
+  return "text-red-400"
+}
+
 /**
  * Filters a list of templates by category (case-insensitive).
  * Returns all templates if category is null or empty.
