@@ -12,12 +12,6 @@ const {
 } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
-  logger: {
-    error(error: Error) {
-      const cause = (error as { cause?: unknown }).cause
-      console.error("[AUTH_ERROR]", error.message, JSON.stringify(cause))
-    },
-  },
 })
 
 /**
