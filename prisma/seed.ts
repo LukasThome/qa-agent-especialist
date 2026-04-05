@@ -9,9 +9,6 @@ const prisma = new PrismaClient({} as any)
 async function main() {
   console.log("🌱 Seeding checklist templates...")
 
-  // Clear existing templates
-  await prisma.template.deleteMany()
-
   const templates = [
     {
       title: "Checklist de Segurança de API",
@@ -646,11 +643,24 @@ async function main() {
   ]
 
   for (const template of templates) {
-    await prisma.template.create({ data: template })
-    console.log(`  ✓ ${template.title}`)
+    const existing = await prisma.template.findFirst({
+      where: { title: template.title, locale: template.locale },
+      select: { id: true },
+    })
+
+    if (existing) {
+      await prisma.template.update({
+        where: { id: existing.id },
+        data: { items: template.items },
+      })
+      console.log(`  ↺ ${template.title} (atualizado)`)
+    } else {
+      await prisma.template.create({ data: template })
+      console.log(`  ✓ ${template.title} (criado)`)
+    }
   }
 
-  console.log(`\n✅ Seed completo — ${templates.length} templates criados.`)
+  console.log(`\n✅ Seed completo — ${templates.length} templates processados.`)
 }
 
 main()
