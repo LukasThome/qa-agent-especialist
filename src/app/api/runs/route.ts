@@ -25,7 +25,7 @@ export async function GET() {
   }
 }
 
-// POST /api/runs — create a new run from a template
+// POST /api/runs — create a new run from a system template or user template
 export async function POST(request: Request) {
   const session = await auth()
   if (!session?.user?.id) {
@@ -34,11 +34,43 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null)
   const templateId: string | undefined = body?.templateId
-  if (!templateId) {
-    return Response.json({ error: "templateId required" }, { status: 400 })
+  const userTemplateId: string | undefined = body?.userTemplateId
+
+  if (!templateId && !userTemplateId) {
+    return Response.json(
+      { error: "templateId or userTemplateId required" },
+      { status: 400 }
+    )
   }
 
   try {
+    if (userTemplateId) {
+      const userTemplate = await prisma.userTemplate.findUnique({
+        where: { id: userTemplateId },
+      })
+
+      if (!userTemplate || userTemplate.userId !== session.user.id) {
+        return Response.json(
+          { error: "User template not found" },
+          { status: 404 }
+        )
+      }
+
+      const run = await prisma.userChecklist.create({
+        data: {
+          userId: session.user.id,
+          userTemplateId: userTemplate.id,
+          title: userTemplate.title,
+          category: userTemplate.category,
+          itemCount: userTemplate.items.length,
+          itemResults: [],
+        },
+      })
+
+      return Response.json(toRunDto(run), { status: 201 })
+    }
+
+    // system template
     const template = await prisma.template.findUnique({
       where: { id: templateId },
       select: { id: true, title: true, category: true, items: true },

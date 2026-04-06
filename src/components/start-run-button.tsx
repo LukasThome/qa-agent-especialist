@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation"
 import { Play } from "lucide-react"
 
 interface StartRunButtonProps {
-  readonly templateId: string
+  readonly templateId?: string
+  readonly userTemplateId?: string
 }
 
-export function StartRunButton({ templateId }: StartRunButtonProps) {
+export function StartRunButton({
+  templateId,
+  userTemplateId,
+}: StartRunButtonProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
@@ -18,7 +22,9 @@ export function StartRunButton({ templateId }: StartRunButtonProps) {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ templateId }),
+        body: JSON.stringify(
+          userTemplateId ? { userTemplateId } : { templateId }
+        ),
       })
       const run = await res.json()
       if (run?.id) {

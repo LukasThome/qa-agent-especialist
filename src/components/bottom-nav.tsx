@@ -2,12 +2,19 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { MessageSquare, CheckSquare, LayoutDashboard, User } from "lucide-react"
+import {
+  MessageSquare,
+  CheckSquare,
+  LayoutDashboard,
+  User,
+  ListChecks,
+} from "lucide-react"
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/chat", label: "Agente", icon: MessageSquare },
   { href: "/checklists", label: "Checklists", icon: CheckSquare },
+  { href: "/my-checklists", label: "Meus", icon: ListChecks },
+  { href: "/chat", label: "Agente", icon: MessageSquare },
   { href: "/perfil", label: "Perfil", icon: User },
 ]
 

@@ -11,6 +11,7 @@ import {
 } from "@/lib/checklists"
 import { toRunDto } from "@/lib/run-mapper"
 import { StartRunButton } from "@/components/start-run-button"
+import { ForkTemplateButton } from "@/components/fork-template-button"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -132,8 +133,13 @@ export default async function ChecklistDetailPage({ params }: Props) {
         </ul>
       </div>
 
-      {/* Start button */}
-      <StartRunButton templateId={dto.id} />
+      {/* Actions */}
+      <div className="flex flex-col gap-2">
+        <StartRunButton templateId={dto.id} />
+        <div className="flex justify-end">
+          <ForkTemplateButton template={dto} />
+        </div>
+      </div>
 
       {/* Previous runs */}
       {previousRuns.length > 0 && (

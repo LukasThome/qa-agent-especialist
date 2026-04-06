@@ -7,7 +7,8 @@ import type {
 
 interface RunRecord {
   id: string
-  templateId: string
+  templateId: string | null
+  userTemplateId?: string | null
   title: string
   category: string
   itemCount: number
@@ -27,7 +28,7 @@ interface TemplateItemRecord {
 export function toRunDto(run: RunRecord): RunDto {
   return {
     id: run.id,
-    templateId: run.templateId,
+    templateId: run.templateId ?? run.userTemplateId ?? "",
     title: run.title,
     category: run.category,
     itemCount: run.itemCount,
