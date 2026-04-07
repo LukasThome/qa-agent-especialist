@@ -29,7 +29,7 @@ export async function auth(): Promise<any> {
   if (process.env.NODE_ENV === "development" && DEV_EMAIL) {
     return {
       user: {
-        id: "dev-user-id",
+        id: "000000000000000000000001",
         name: DEV_NAME,
         email: DEV_EMAIL,
         image: null,
