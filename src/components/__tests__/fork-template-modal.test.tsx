@@ -27,55 +27,29 @@ const templates = [
   },
 ]
 
-const detail = {
-  id: "tpl-1",
-  title: "Security Checklist",
-  description: "Security checks",
-  category: "SECURITY",
-  itemCount: 3,
-  locale: "pt",
-  items: [{ id: "i1", content: "Check 1", order: 1, steps: ["step a"] }],
-}
-
-function setupFetchMock(options: { failDetail?: boolean } = {}) {
-  return vi.fn((url: string) => {
-    if (url === "/api/checklists") {
-      return Promise.resolve({
-        json: () => Promise.resolve(templates),
-      })
-    }
-    if (url.startsWith("/api/checklists/")) {
-      return Promise.resolve({
-        json: () => Promise.resolve(options.failDetail ? {} : detail),
-      })
-    }
-    if (url === "/api/user-templates") {
-      return Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ id: "new-tpl-1" }),
-      })
-    }
-    return Promise.resolve({ ok: false, json: () => Promise.resolve({}) })
-  })
-}
-
 describe("ForkTemplateModal", () => {
   beforeEach(() => {
     mockPush.mockReset()
     vi.restoreAllMocks()
   })
 
-  it("calls onClose when X button is clicked", async () => {
-    vi.stubGlobal("fetch", setupFetchMock())
+  it("calls onClose when X button is clicked", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ json: () => Promise.resolve(templates) })
+    )
     const onClose = vi.fn()
     render(<ForkTemplateModal onClose={onClose} />)
-    fireEvent.click(screen.getByRole("button", { name: "" }))
-    // The close button has no text content, check onClose was called
-    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    // The X button is the only button visible before templates load
+    fireEvent.click(screen.getByRole("button"))
+    expect(onClose).toHaveBeenCalled()
   })
 
   it("loads and displays templates", async () => {
-    vi.stubGlobal("fetch", setupFetchMock())
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ json: () => Promise.resolve(templates) })
+    )
     render(<ForkTemplateModal onClose={vi.fn()} />)
 
     await waitFor(() => {
@@ -85,7 +59,10 @@ describe("ForkTemplateModal", () => {
   })
 
   it("filters templates by search input", async () => {
-    vi.stubGlobal("fetch", setupFetchMock())
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ json: () => Promise.resolve(templates) })
+    )
     render(<ForkTemplateModal onClose={vi.fn()} />)
 
     await waitFor(() => {
@@ -101,7 +78,10 @@ describe("ForkTemplateModal", () => {
   })
 
   it("shows empty state when no templates match search", async () => {
-    vi.stubGlobal("fetch", setupFetchMock())
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ json: () => Promise.resolve(templates) })
+    )
     render(<ForkTemplateModal onClose={vi.fn()} />)
 
     await waitFor(() => {
@@ -115,8 +95,11 @@ describe("ForkTemplateModal", () => {
     expect(screen.getByText(/nenhum template encontrado/i)).toBeInTheDocument()
   })
 
-  it("forks a template and redirects to edit page", async () => {
-    vi.stubGlobal("fetch", setupFetchMock())
+  it("navigates to /my-checklists/new?from=<id> when a template is clicked", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ json: () => Promise.resolve(templates) })
+    )
     render(<ForkTemplateModal onClose={vi.fn()} />)
 
     await waitFor(() => {
@@ -124,26 +107,13 @@ describe("ForkTemplateModal", () => {
     })
 
     fireEvent.click(screen.getByText("Security Checklist"))
-
-    await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/my-checklists/new-tpl-1/edit")
-    })
+    expect(mockPush).toHaveBeenCalledWith("/my-checklists/new?from=tpl-1")
   })
 
-  it("shows error when fork API fails", async () => {
-    const fetchMock = vi.fn((url: string) => {
-      if (url === "/api/checklists") {
-        return Promise.resolve({ json: () => Promise.resolve(templates) })
-      }
-      if (url.startsWith("/api/checklists/")) {
-        return Promise.resolve({ json: () => Promise.resolve(detail) })
-      }
-      // user-templates POST fails
-      return Promise.resolve({
-        ok: false,
-        json: () => Promise.resolve({ error: "Limit reached" }),
-      })
-    })
+  it("does not make API calls to user-templates when forking", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ json: () => Promise.resolve(templates) })
     vi.stubGlobal("fetch", fetchMock)
     render(<ForkTemplateModal onClose={vi.fn()} />)
 
@@ -152,33 +122,9 @@ describe("ForkTemplateModal", () => {
     })
 
     fireEvent.click(screen.getByText("Security Checklist"))
-
-    await waitFor(() => {
-      expect(screen.getByText("Limit reached")).toBeInTheDocument()
-    })
-  })
-
-  it("shows connection error when fetch throws", async () => {
-    const fetchMock = vi.fn((url: string) => {
-      if (url === "/api/checklists") {
-        return Promise.resolve({ json: () => Promise.resolve(templates) })
-      }
-      return Promise.reject(new Error("Network error"))
-    })
-    vi.stubGlobal("fetch", fetchMock)
-    render(<ForkTemplateModal onClose={vi.fn()} />)
-
-    await waitFor(() => {
-      expect(screen.getByText("Security Checklist")).toBeInTheDocument()
-    })
-
-    fireEvent.click(screen.getByText("Security Checklist"))
-
-    await waitFor(() => {
-      expect(
-        screen.getByText("Erro de conexão. Tente novamente.")
-      ).toBeInTheDocument()
-    })
+    // Only the initial /api/checklists call should have been made
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith("/api/checklists")
   })
 
   it("handles non-array response by showing empty state", async () => {
@@ -209,53 +155,13 @@ describe("ForkTemplateModal", () => {
     ]
     vi.stubGlobal(
       "fetch",
-      vi.fn((url: string) => {
-        if (url === "/api/checklists") {
-          return Promise.resolve({
-            json: () => Promise.resolve(unknownCatTemplates),
-          })
-        }
-        return Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              items: [{ content: "x", steps: undefined }],
-            }),
-        })
+      vi.fn().mockResolvedValue({
+        json: () => Promise.resolve(unknownCatTemplates),
       })
     )
     render(<ForkTemplateModal onClose={vi.fn()} />)
     await waitFor(() => {
       expect(screen.getByText("Custom Template")).toBeInTheDocument()
-    })
-  })
-
-  it("handles missing items in fork detail response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((url: string) => {
-        if (url === "/api/checklists") {
-          return Promise.resolve({ json: () => Promise.resolve(templates) })
-        }
-        if (url.startsWith("/api/checklists/")) {
-          // no items field
-          return Promise.resolve({
-            json: () => Promise.resolve({ description: "x" }),
-          })
-        }
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ id: "new-1" }),
-        })
-      })
-    )
-    render(<ForkTemplateModal onClose={vi.fn()} />)
-    await waitFor(() => {
-      expect(screen.getByText("Security Checklist")).toBeInTheDocument()
-    })
-    fireEvent.click(screen.getByText("Security Checklist"))
-    await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/my-checklists/new-1/edit")
     })
   })
 
@@ -265,7 +171,6 @@ describe("ForkTemplateModal", () => {
       vi.fn(() => new Promise(() => {})) // never resolves
     )
     render(<ForkTemplateModal onClose={vi.fn()} />)
-    // 3 skeleton items should be rendered
     const skeletons = document.querySelectorAll(".animate-pulse")
     expect(skeletons.length).toBeGreaterThan(0)
   })

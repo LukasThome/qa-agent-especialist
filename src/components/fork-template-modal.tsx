@@ -15,8 +15,6 @@ export function ForkTemplateModal({ onClose }: ForkTemplateModalProps) {
   const [templates, setTemplates] = useState<TemplateDto[]>([])
   const [search, setSearch] = useState("")
   const [loading, setLoading] = useState(true)
-  const [forking, setForking] = useState<string | null>(null)
-  const [forkError, setForkError] = useState<string | null>(null)
 
   useEffect(() => {
     fetch("/api/checklists")
@@ -33,43 +31,8 @@ export function ForkTemplateModal({ onClose }: ForkTemplateModalProps) {
       t.category.toLowerCase().includes(search.toLowerCase())
   )
 
-  async function handleFork(template: TemplateDto) {
-    setForking(template.id)
-    setForkError(null)
-    try {
-      const detailRes = await fetch(`/api/checklists/${template.id}`)
-      const detail = await detailRes.json()
-
-      const res = await fetch("/api/user-templates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: `${template.title} (cópia)`,
-          description: detail.description,
-          category: template.category,
-          sourceId: template.id,
-          items: (detail.items ?? []).map(
-            (i: { content: string; steps?: string[] }) => ({
-              content: i.content,
-              steps: i.steps ?? [],
-            })
-          ),
-        }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setForkError((data as { error?: string }).error ?? "Erro ao copiar.")
-        return
-      }
-
-      const created = await res.json()
-      router.push(`/my-checklists/${created.id}/edit`)
-    } catch {
-      setForkError("Erro de conexão. Tente novamente.")
-    } finally {
-      setForking(null)
-    }
+  function handleFork(template: TemplateDto) {
+    router.push(`/my-checklists/new?from=${template.id}`)
   }
 
   return (
@@ -88,12 +51,6 @@ export function ForkTemplateModal({ onClose }: ForkTemplateModalProps) {
             <X size={16} />
           </button>
         </div>
-
-        {forkError && (
-          <p className="rounded border border-red-900/40 bg-red-950/20 px-3 py-2 text-xs text-red-400">
-            {forkError}
-          </p>
-        )}
 
         {/* Search */}
         <div className="relative">
@@ -134,8 +91,7 @@ export function ForkTemplateModal({ onClose }: ForkTemplateModalProps) {
                   <button
                     type="button"
                     onClick={() => handleFork(t)}
-                    disabled={!!forking}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-4 py-3 text-left transition-colors hover:border-[#00d4ff]/30 disabled:opacity-50"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-4 py-3 text-left transition-colors hover:border-[#00d4ff]/30"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-[#e8f4fd]">
@@ -148,14 +104,8 @@ export function ForkTemplateModal({ onClose }: ForkTemplateModalProps) {
                       </span>
                     </div>
                     <div className="flex flex-shrink-0 items-center gap-1.5 text-xs text-[#3d5a73]">
-                      {forking === t.id ? (
-                        <span className="text-[#00d4ff]">Copiando…</span>
-                      ) : (
-                        <>
-                          <GitFork size={13} />
-                          Fork
-                        </>
-                      )}
+                      <GitFork size={13} />
+                      Fork
                     </div>
                   </button>
                 </li>
