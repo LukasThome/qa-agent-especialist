@@ -28,6 +28,10 @@ export default defineConfig({
         "src/components/run-viewer.tsx",
         "src/components/start-run-button.tsx",
         "src/components/sign-out-button.tsx",
+        "src/components/user-template-card.tsx",
+        "src/components/user-template-editor.tsx",
+        "src/components/fork-template-button.tsx",
+        "src/components/fork-template-modal.tsx",
       ],
       exclude: [
         "src/**/*.test.ts",

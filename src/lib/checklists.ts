@@ -77,6 +77,28 @@ export interface RunDetailDto extends RunDto {
   itemResults: ItemResultDto[]
 }
 
+// ─── User Templates ───────────────────────────────────────────────────────────
+
+export interface UserTemplateItemInput {
+  content: string
+  steps: string[]
+}
+
+export interface UserTemplateDto {
+  id: string
+  title: string
+  description: string | null
+  category: string
+  itemCount: number
+  sourceId: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface UserTemplateDetailDto extends UserTemplateDto {
+  items: TemplateItemDto[]
+}
+
 /**
  * Returns a Tailwind text color class based on approval rate thresholds.
  */

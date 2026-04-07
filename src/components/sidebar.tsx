@@ -10,6 +10,7 @@ import {
   User,
   LogOut,
   Bot,
+  ListChecks,
 } from "lucide-react"
 import type { Session } from "next-auth"
 
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/chat", label: "Agente IA", icon: MessageSquare },
   { href: "/checklists", label: "Checklists", icon: CheckSquare },
+  { href: "/my-checklists", label: "Meus Checklists", icon: ListChecks },
   { href: "/perfil", label: "Perfil", icon: User },
 ]
 

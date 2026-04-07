@@ -22,12 +22,28 @@ export async function GET(
       return Response.json({ error: "Not found" }, { status: 404 })
     }
 
-    const template = await prisma.template.findUnique({
-      where: { id: run.templateId },
-      select: { items: true },
-    })
+    let items: {
+      id: string
+      content: string
+      order: number
+      steps: string[]
+    }[] = []
 
-    return Response.json(toRunDetailDto(run, template?.items ?? []))
+    if (run.templateId) {
+      const template = await prisma.template.findUnique({
+        where: { id: run.templateId },
+        select: { items: true },
+      })
+      items = template?.items ?? []
+    } else if (run.userTemplateId) {
+      const userTemplate = await prisma.userTemplate.findUnique({
+        where: { id: run.userTemplateId },
+        select: { items: true },
+      })
+      items = userTemplate?.items ?? []
+    }
+
+    return Response.json(toRunDetailDto(run, items))
   } catch {
     if (process.env.NODE_ENV === "development") {
       const { DEV_TEMPLATE_DETAILS } = await import("@/lib/dev-fixtures")

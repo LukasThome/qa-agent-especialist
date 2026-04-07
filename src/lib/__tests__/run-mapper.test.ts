@@ -18,6 +18,18 @@ const baseRun = {
 }
 
 describe("toRunDto", () => {
+  it("uses userTemplateId when templateId is null", () => {
+    const run = { ...baseRun, templateId: null, userTemplateId: "utpl-1" }
+    const dto = toRunDto(run)
+    expect(dto.templateId).toBe("utpl-1")
+  })
+
+  it("falls back to empty string when both templateId and userTemplateId are null", () => {
+    const run = { ...baseRun, templateId: null, userTemplateId: null }
+    const dto = toRunDto(run)
+    expect(dto.templateId).toBe("")
+  })
+
   it("maps scalar fields", () => {
     const dto = toRunDto(baseRun)
     expect(dto.id).toBe("run-1")

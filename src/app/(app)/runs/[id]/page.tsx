@@ -26,12 +26,28 @@ export default async function RunPage({ params }: Props) {
 
     if (!run || run.userId !== session?.user?.id) notFound()
 
-    const template = await prisma.template.findUnique({
-      where: { id: run.templateId },
-      select: { items: true },
-    })
+    let items: {
+      id: string
+      content: string
+      order: number
+      steps: string[]
+    }[] = []
 
-    dto = toRunDetailDto(run, template?.items ?? [])
+    if (run.templateId) {
+      const template = await prisma.template.findUnique({
+        where: { id: run.templateId },
+        select: { items: true },
+      })
+      items = template?.items ?? []
+    } else if (run.userTemplateId) {
+      const userTemplate = await prisma.userTemplate.findUnique({
+        where: { id: run.userTemplateId },
+        select: { items: true },
+      })
+      items = userTemplate?.items ?? []
+    }
+
+    dto = toRunDetailDto(run, items)
   } catch {
     if (process.env.NODE_ENV !== "development")
       throw new Error("DB unavailable")
