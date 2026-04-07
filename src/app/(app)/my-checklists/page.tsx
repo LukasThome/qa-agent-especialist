@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Plus, ClipboardList } from "lucide-react"
+import { Plus, ClipboardList, GitFork } from "lucide-react"
 import { UserTemplateCard } from "@/components/user-template-card"
 import { StartRunButton } from "@/components/start-run-button"
+import { ForkTemplateModal } from "@/components/fork-template-modal"
 import type { UserTemplateDto } from "@/lib/checklists"
 
 export default function MyChecklistsPage() {
   const [templates, setTemplates] = useState<UserTemplateDto[]>([])
   const [loading, setLoading] = useState(true)
+  const [showForkModal, setShowForkModal] = useState(false)
 
   useEffect(() => {
     fetch("/api/user-templates")
@@ -28,6 +30,10 @@ export default function MyChecklistsPage() {
 
   return (
     <div className="space-y-6 p-6">
+      {showForkModal && (
+        <ForkTemplateModal onClose={() => setShowForkModal(false)} />
+      )}
+
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#e8f4fd]">Meus Checklists</h1>
@@ -35,13 +41,22 @@ export default function MyChecklistsPage() {
             Checklists personalizados criados por você.
           </p>
         </div>
-        <Link
-          href="/my-checklists/new"
-          className="flex flex-shrink-0 items-center gap-2 rounded-lg bg-[#00d4ff]/10 px-4 py-2 text-sm font-medium text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/20"
-        >
-          <Plus size={16} />
-          Criar
-        </Link>
+        <div className="flex flex-shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowForkModal(true)}
+            className="flex items-center gap-2 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-3 py-2 text-sm text-[#7a9bbc] transition-colors hover:border-[#00d4ff]/30 hover:text-[#00d4ff]"
+          >
+            <GitFork size={15} />A partir de template
+          </button>
+          <Link
+            href="/my-checklists/new"
+            className="flex items-center gap-2 rounded-lg bg-[#00d4ff]/10 px-4 py-2 text-sm font-medium text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/20"
+          >
+            <Plus size={16} />
+            Criar
+          </Link>
+        </div>
       </div>
 
       {loading ? (
@@ -59,13 +74,22 @@ export default function MyChecklistsPage() {
           <p className="text-sm text-[#7a9bbc]">
             Você ainda não criou nenhum checklist.
           </p>
-          <Link
-            href="/my-checklists/new"
-            className="flex items-center gap-2 rounded-lg bg-[#00d4ff]/10 px-4 py-2 text-sm font-medium text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/20"
-          >
-            <Plus size={16} />
-            Criar meu primeiro checklist
-          </Link>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setShowForkModal(true)}
+              className="flex items-center gap-2 rounded-lg border border-[#1a2d45] bg-[#0c1524] px-4 py-2 text-sm text-[#7a9bbc] transition-colors hover:border-[#00d4ff]/30 hover:text-[#00d4ff]"
+            >
+              <GitFork size={15} />A partir de template
+            </button>
+            <Link
+              href="/my-checklists/new"
+              className="flex items-center gap-2 rounded-lg bg-[#00d4ff]/10 px-4 py-2 text-sm font-medium text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/20"
+            >
+              <Plus size={16} />
+              Do zero
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

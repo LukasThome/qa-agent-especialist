@@ -130,13 +130,15 @@ export function UserTemplateEditor({ initial }: UserTemplateEditorProps) {
       )
 
       if (!res.ok) {
-        const data = await res.json()
-        setError(data.error ?? "Erro ao salvar.")
+        const data = await res.json().catch(() => ({}))
+        setError((data as { error?: string }).error ?? "Erro ao salvar.")
         return
       }
 
       router.push("/my-checklists")
       router.refresh()
+    } catch {
+      setError("Erro de conexão. Tente novamente.")
     } finally {
       setSaving(false)
     }

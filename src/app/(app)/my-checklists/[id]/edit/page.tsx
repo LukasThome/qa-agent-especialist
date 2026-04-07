@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { UserTemplateEditor } from "@/components/user-template-editor"
 import { toUserTemplateDetailDto } from "@/lib/user-template-mapper"
+import type { UserTemplateDetailDto } from "@/lib/checklists"
 
 interface Props {
   params: Promise<{ id: string }>
