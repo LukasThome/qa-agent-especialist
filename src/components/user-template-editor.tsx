@@ -6,6 +6,7 @@ import { Plus, Trash2, ChevronDown, GripVertical } from "lucide-react"
 import type {
   UserTemplateDetailDto,
   UserTemplateItemInput,
+  TemplateItemDto,
 } from "@/lib/checklists"
 
 interface ItemDraft {
@@ -14,29 +15,45 @@ interface ItemDraft {
   expanded: boolean
 }
 
+interface PrefillData {
+  title: string
+  description?: string | null
+  category: string
+  items: TemplateItemDto[]
+}
+
 interface UserTemplateEditorProps {
-  /** When provided, editor is in edit mode */
+  /** When provided with an id, editor is in edit mode */
   initial?: UserTemplateDetailDto
+  /** When provided (no id), editor is in create mode pre-filled with fork data */
+  prefill?: PrefillData
 }
 
 function emptyItem(): ItemDraft {
   return { content: "", steps: [], expanded: false }
 }
 
-export function UserTemplateEditor({ initial }: UserTemplateEditorProps) {
+function itemsFromSource(source: TemplateItemDto[] | undefined): ItemDraft[] {
+  if (!source?.length) return [emptyItem()]
+  return source.map((i) => ({
+    content: i.content,
+    steps: i.steps ?? [],
+    expanded: false,
+  }))
+}
+
+export function UserTemplateEditor({
+  initial,
+  prefill,
+}: UserTemplateEditorProps) {
   const router = useRouter()
   const isEdit = !!initial
 
-  const [title, setTitle] = useState(initial?.title ?? "")
-  const [description, setDescription] = useState(initial?.description ?? "")
-  const [category, setCategory] = useState(initial?.category ?? "")
-  const [items, setItems] = useState<ItemDraft[]>(
-    initial?.items.map((i) => ({
-      content: i.content,
-      steps: i.steps ?? [],
-      expanded: false,
-    })) ?? [emptyItem()]
-  )
+  const seed = initial ?? prefill
+  const [title, setTitle] = useState(seed?.title ?? "")
+  const [description, setDescription] = useState(seed?.description ?? "")
+  const [category, setCategory] = useState(seed?.category ?? "")
+  const [items, setItems] = useState<ItemDraft[]>(itemsFromSource(seed?.items))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
