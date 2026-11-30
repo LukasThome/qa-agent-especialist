@@ -1,131 +1,118 @@
 # QA Agent Specialist
 
-Plataforma de QA inteligente com checklists, chat AI e análise de qualidade para times de desenvolvimento.
+[![CI](https://github.com/LukasThome/qa-agent-especialist/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/LukasThome/qa-agent-especialist/actions/workflows/ci.yml)
+
+A QA workspace for development teams: reusable testing checklists (frontend, backend, security), checklist runs with pass/fail tracking, and custom templates. An AI agent for test analysis is planned.
+
+The product is the excuse; **the point of this repository is the quality engineering around it.** It shows how I set up testing on a modern full-stack app from day one: BDD specs written before the code, a layered test pyramid, coverage gates, and a CI pipeline that blocks merges.
+
+> Author: **Lucas Thome**, QA Engineer (ISTQB CTFL). I set up this kind of pipeline for client projects. See my [GitHub profile](https://github.com/LukasThome) for contact.
+
+---
+
+## Test strategy at a glance
+
+| Layer           | Tool                               | What it covers                                                       | Numbers                                      | Runs in CI                  |
+| --------------- | ---------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- | --------------------------- |
+| Unit            | Vitest + Testing Library           | Business logic, mappers, plan guard, Zustand store, React components | **156 tests**, 98% statements / 92% branches | ✅ gate: 80% on all metrics |
+| Component       | Cypress Component Testing          | Isolated React components (props, state, rendering branches)         | **40 tests**                                 | ✅ with code coverage       |
+| E2E (BDD)       | Cypress + Cucumber (Gherkin)       | User flows: login redirect, OAuth, checklist browsing and filtering  | **13 scenarios** in 2 features               | Local (needs a running app) |
+| API             | Cypress `cy.request`               | Route protection (unauthenticated access) and session payloads       | **8 checks**                                 | Local (needs a running app) |
+| Static analysis | ESLint, `tsc --noEmit`, SonarCloud | Lint, types, code smells, duplication, merged coverage               | Quality gate                                 | ✅                          |
+| Security        | Trivy (filesystem scan)            | CRITICAL / HIGH vulnerabilities in dependencies                      | Fails on findings                            | ✅                          |
+
+Coverage numbers were measured with `npm run test:coverage` on the `develop` branch.
+
+### How the pieces fit
+
+```
+ Gherkin spec (.feature)  ──►  step definitions (TypeScript)  ──►  implementation
+        │                                                              │
+        └──────── written first: the spec is the acceptance criteria ──┘
+
+ git commit ──► husky + lint-staged (ESLint, Prettier)
+ pull request ──► lint & typecheck ─┐
+                  unit tests (≥80%) ─┼──► SonarCloud (merged LCOV) ──► merge allowed
+                  component tests ───┘
+                  Trivy security scan
+```
+
+## What to look at
+
+- **BDD specs:** [`cypress/e2e/features/`](cypress/e2e/features/), with step definitions in [`cypress/support/step_definitions/`](cypress/support/step_definitions/). OAuth is mocked with `cy.intercept`, so the flows run without a real Google account.
+- **API tests:** [`cypress/e2e/api/auth-api.cy.ts`](cypress/e2e/api/auth-api.cy.ts). They cover protected routes and session payloads. Cross-user isolation tests for the data routes are next on the list.
+- **Component tests:** [`cypress/component/`](cypress/component/).
+- **Unit tests:** `src/**/__tests__/`. A good example is [`plan-guard.test.ts`](src/lib/__tests__/plan-guard.test.ts), which checks every feature against both the free and the premium plan.
+- **Pipeline:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **Coverage gate config:** [`vitest.config.ts`](vitest.config.ts). Every exclusion is commented with its reason, so the threshold isn't met by hiding code.
+- **Strategy document:** [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md) covers the pyramid, test data management and the BDD workflow.
+
+## Roadmap (quality side)
+
+- [ ] Cross-user isolation tests (403) for `/api/checklists`, `/api/runs` and `/api/user-templates`
+- [ ] Run the E2E and API suites in CI against a preview deployment
+- [ ] Turn on accessibility checks (`cypress-axe` is installed; `cy.checkA11y()` on key pages)
+- [ ] Publish HTML test and coverage reports to GitHub Pages
+
+Product roadmap: the AI agent (RAG + chat) and paid plans are planned. See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+
+---
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack)
-- **NextAuth v5** (Google OAuth + JWT)
-- **Prisma 6** + **MongoDB Atlas**
-- **Tailwind CSS v4**
-- **Zustand** (estado client-side)
-- **Vitest** (unit/integration) + **Cypress** (E2E/CT)
+Next.js 16 (App Router) · NextAuth v5 (Google OAuth) · Prisma 6 + MongoDB Atlas · Tailwind CSS v4 · Zustand · Vitest · Cypress
 
----
-
-## Setup local
-
-### 1. Instalar dependências
+## Run it locally
 
 ```bash
 npm install
-```
-
-### 2. Configurar variáveis de ambiente
-
-```bash
 cp .env.example .env.local
+npm run dev            # http://localhost:3000
 ```
 
-Edite `.env.local` conforme necessário (veja abaixo).
-
-### 3. Rodar em modo desenvolvimento
-
-```bash
-npm run dev
-```
-
-Acesse [http://localhost:3000](http://localhost:3000).
-
----
-
-## Variáveis de ambiente
-
-### Rodar localmente SEM Google OAuth e SEM MongoDB
-
-Basta definir `DEV_USER_EMAIL` — a aplicação cria uma sessão mock automaticamente e usa dados fixture no lugar do banco:
+No database or Google account needed to explore the app: with only `DEV_USER_EMAIL` set, the app creates a mock session and uses fixture data.
 
 ```env
 DEV_USER_EMAIL="dev@qa-agent.local"
 DEV_USER_NAME="Dev User"
-NEXTAUTH_SECRET="qualquer-string-longa-aqui"
+NEXTAUTH_SECRET="any-long-random-string"
 NEXTAUTH_URL="http://localhost:3000"
 ```
 
-Isso é suficiente para explorar todas as telas (dashboard, checklists, etc.) sem precisar configurar Atlas ou OAuth.
-
-### Rodar com banco de dados real (MongoDB Atlas)
-
-Adicione também:
+Optional, for a real database and real login:
 
 ```env
 DATABASE_URL="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/<dbname>?retryWrites=true&w=majority"
-```
-
-Para popular o banco com dados iniciais:
-
-```bash
-npm run db:push    # sincroniza o schema
-npm run db:seed    # insere templates de checklist
-```
-
-### Login com Google OAuth (opcional em dev)
-
-```env
 GOOGLE_CLIENT_ID="..."
 GOOGLE_CLIENT_SECRET="..."
 ```
 
-Crie credenciais em [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials.
-URI de redirecionamento: `http://localhost:3000/api/auth/callback/google`
+Then `npm run db:push && npm run db:seed` to create the schema and seed the checklist templates. The Google OAuth redirect URI is `http://localhost:3000/api/auth/callback/google`.
 
-### Funcionalidades futuras (deixe vazio por enquanto)
+## Scripts
 
-| Variável                                | Quando usar                          |
-| --------------------------------------- | ------------------------------------ |
-| `GOOGLE_APPLICATION_CREDENTIALS_BASE64` | Phase 4 — IA / Vertex AI             |
-| `VERTEX_AI_MODEL`                       | Phase 4 — modelo Gemini              |
-| `VERTEX_AI_LOCATION`                    | Phase 4 — região GCP                 |
-| `ENCRYPTION_KEY`                        | Phase 4 — criptografia de chaves LLM |
-| `STRIPE_SECRET_KEY`                     | Phase 5 — planos pagos               |
-| `STRIPE_WEBHOOK_SECRET`                 | Phase 5 — webhooks Stripe            |
+| Command                               | What it does                                                    |
+| ------------------------------------- | --------------------------------------------------------------- |
+| `npm run test`                        | Unit tests (Vitest, watch mode)                                 |
+| `npm run test:coverage`               | Unit tests with coverage and the 80% gate                       |
+| `npm run cypress:run:ct`              | Component tests                                                 |
+| `npm run cypress:run:e2e`             | E2E (BDD) and API tests; start the app first with `npm run dev` |
+| `npm run cypress:open`                | Cypress interactive runner                                      |
+| `npm run lint` / `npm run typecheck`  | ESLint / TypeScript                                             |
+| `npm run db:push` / `npm run db:seed` | Sync the Prisma schema / seed data                              |
 
----
-
-## Scripts disponíveis
-
-| Comando                 | Descrição                               |
-| ----------------------- | --------------------------------------- |
-| `npm run dev`           | Servidor de desenvolvimento (Turbopack) |
-| `npm run build`         | Build de produção                       |
-| `npm run test`          | Testes unitários (Vitest)               |
-| `npm run test:coverage` | Cobertura de testes                     |
-| `npm run db:generate`   | Regenera o Prisma Client                |
-| `npm run db:push`       | Sincroniza schema com o banco           |
-| `npm run db:seed`       | Popula o banco com dados iniciais       |
-| `npm run cypress:open`  | Cypress interativo (E2E + CT)           |
-| `npm run lint`          | ESLint                                  |
-| `npm run typecheck`     | TypeScript sem emitir                   |
-
----
-
-## Estrutura do projeto
+## Project structure
 
 ```
 src/
-  app/
-    (app)/          # Layout autenticado
-      dashboard/
-      checklists/
-    api/            # Route handlers
-  components/       # Componentes reutilizáveis
-  lib/              # Auth, Prisma, utilitários
-  stores/           # Zustand stores
-  types/            # Tipos globais
-prisma/
-  schema.prisma     # Schema MongoDB
-  seed.ts           # Dados iniciais
+  app/            # App Router pages and API route handlers
+  components/     # React components (+ __tests__)
+  lib/            # Auth, Prisma, domain logic (+ __tests__)
+  stores/         # Zustand stores (+ __tests__)
 cypress/
-  e2e/              # Testes E2E (Gherkin + Cypress)
-  component/        # Testes de componente
+  e2e/features/   # Gherkin specs
+  e2e/api/        # API tests
+  component/      # Component tests
+  support/        # Step definitions and setup
+docs/             # Architecture, testing strategy, plans
 ```
