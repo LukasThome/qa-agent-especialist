@@ -49,3 +49,6 @@ cypress/videos
 next-env.d.ts
 
 /src/generated/prisma
+
+# code coverage (nyc / istanbul)
+/.nyc_output
