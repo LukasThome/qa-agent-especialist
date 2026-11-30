@@ -1,6 +1,6 @@
 # QA Agent Specialist
 
-[![CI](https://github.com/LukasThome/qa-agent-especialist/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/LukasThome/qa-agent-especialist/actions/workflows/ci.yml)
+[![CI](https://github.com/LukasThome/qa-agent-specialist/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/LukasThome/qa-agent-specialist/actions/workflows/ci.yml)
 
 A QA workspace for development teams: reusable testing checklists (frontend, backend, security), checklist runs with pass/fail tracking, and custom templates. An AI agent for test analysis is planned.
 
